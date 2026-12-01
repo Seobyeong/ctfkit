@@ -376,7 +376,9 @@ ctfkit config show
       `readme_check` 21/21 통과 (triage 못 찾음 예시를 실제 파일 이름으로 맞춤, 4ad9575)
 - [x] CI 통과, 릴리즈 태그
       → 11/26 fcdbaf6 CI 통과, 태그 `v1.0.0`
-- [ ] 소스코드 zip 과 저장소 주소 제출
+- [x] 소스코드 zip 과 저장소 주소 제출
+      → 11/26 저장소 주소 제출 (제출 형식이 바뀌어 zip 은 내지 않음). 이후 마감(12/06)까지 보완.
+      12/01 GitHub 에서 새로 복제 → `pip install .`(편집 설치 아님) → 빠른 시작·`start` 확인: Windows·WSL 모두 동작, 패키지 데이터(english.txt) 포함
 
 ### 3.4 일정이 밀리면
 
