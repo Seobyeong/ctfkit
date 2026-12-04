@@ -178,3 +178,18 @@ def test_cost_parts_split_actual_cost_by_what_entered_context():
 
 def test_cost_parts_empty_without_result():
     assert agent.parse("", "p", "A", "sonnet", "DH{x}", 1.0, True, "", "w")["cost_parts"] == {}
+
+
+def test_per_solve_counts_failed_runs_and_bootstrap_brackets_value():
+    from bench import agent_logs
+
+    def run(cost, solved):
+        return {"cost_usd": cost, "solved": solved}
+    # A 는 3번 중 1번만 풀어 실행당은 싸지만, 푼 문제당은 B 보다 비싸다
+    by = {"p": {"A": [run(1, True), run(1, False), run(1, False)], "B": [run(2, True)] * 3}}
+    assert round(agent_logs.per_solve(by, "cost_usd"), 3) == round(2 / 3 - 1, 3)
+    lo, hi = agent_logs.bootstrap(by, "cost_usd", n=200)
+    assert lo <= agent_logs.per_solve(by, "cost_usd") <= hi
+    rows = [{"problem": "p", "condition": c, "valid": v, "set": "eval"} for c, v in (("A", True), ("B", True), ("B", False))]
+    grouped = agent_logs.group_rows(rows, lambda r: True)
+    assert len(grouped["p"]["A"]) == 1 and len(grouped["p"]["B"]) == 1
