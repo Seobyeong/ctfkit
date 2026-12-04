@@ -12,7 +12,7 @@ ctfkit 이 아는 공격의 전제 조건을 뒤집어 "그 전제가 성립하�
 import os
 import random
 
-from ctfkit import maker
+from ctfkit import maker, similar
 from ctfkit.registry import TransformError
 
 GUI_HINTS = {
@@ -71,6 +71,14 @@ def _make(args):
     for path, text in files:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
+    # '본 적 있는 문제' 기록에 더한다: 나중에 실제 문제가 이 연습 문제와 닮으면 start 가 알려 준다.
+    # 약점을 숨긴 문제는 약점을 적지 않는다 (그 폴더를 start 하면 닮음 100% 로 답이 보이므로). 정답 파일 위치만 남긴다
+    chall = os.path.join(out, "chall.py")
+    kind = "RSA" if args.kind == "rsa" else "AES 서버"
+    result = (f"연습 문제 ({kind}, 약점 숨김 · 정답 {os.path.abspath(answer)})" if hidden else
+              f"연습 문제 ({kind}, {maker.WEAKNESSES[weak][0] or '약점 없음'} · 정답 {os.path.abspath(answer)})")
+    similar.record(out, "chall.py", similar.fingerprint(problem.source), result,
+                   note=f"ctfkit make {args.kind} 시드 {seed}", source=chall)
     print(f"문제를 만들었습니다: {out}  ({'chall.py · 서버 문제' if problem.server else 'chall.py · output.txt'})")
     print(f"약점: {'숨김 - 소스를 보고 맞혀 보세요' if hidden else maker.WEAKNESSES[weak][0] or '없음 (대조군)'}")
     print(f"정답: {answer}  (풀기 전에 열지 마세요)")

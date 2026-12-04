@@ -362,6 +362,15 @@ $ ctfkit make aes --weak padding-oracle   # 서버 문제 → ctfkit serve <폴�
 같은 약점이라도 소스 모양(소수를 만드는 방법, e 를 적는 방법, 쓸모없는 코드)이 매번 다릅니다. 정답 파일은 문제 폴더 **밖**에 둡니다.
 안에 두면 `start` 가 정답 파일에서 플래그를 "찾아" 버리기 때문입니다(만들면서 실제로 겪었습니다).
 
+만든 문제는 ["본 적 있는 문제"](#예전에-본-문제와-닮았을-때) 기록에도 남습니다. 연습한 문제와 구조가 닮은 실제 문제를 `start` 하면 이렇게 이어집니다
+(시드 11 로 연습, 시드 99 로 만든 문제를 '실제 문제' 로):
+
+```
+닮은 문제: files/chall.py ↔ chall.py (100% 닮음, 2026-12-04 22:16) — 연습 문제 (RSA, 비너 (작은 d) · 정답 …/prac-정답.md) · 메모: ctfkit make rsa 시드 11
+```
+
+약점을 숨겨 만든 문제는 기록에도 약점을 적지 않습니다. 적으면 그 문제를 `start` 할 때 닮음 100% 로 답이 보이기 때문입니다.
+
 ## 그래픽 화면
 
 명령어를 외우지 않아도 되도록 Tkinter 화면을 제공합니다. 추가 설치 없이 실행됩니다
@@ -846,7 +855,7 @@ class Atbash(Transform):
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 테스트 1066개
+pytest                                   # 테스트 1068개
 pytest --cov=ctfkit --cov-report=term    # 커버리지 (CI 기준 70% 이상)
 python bench/solve.py --write            # 해결률을 다시 재서 bench/SOLVE.md 갱신
 python bench/run.py --write              # 토큰·시간을 다시 재서 bench/RESULTS.md 갱신

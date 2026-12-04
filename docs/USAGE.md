@@ -212,6 +212,7 @@ ctfkit serve practice-ecb-oracle-<시드>/chall.py --flag '<정답 파일의 플
 - AES 문제 3종 × 입력 방식 2가지(input, sys.stdin)는 만들고 → `serve` 로 띄우고 → 실제 공격(ECB 한 바이트씩, 패딩 오라클, IV 비트 플립)으로
   풀리는 것을 확인했다.
 - 같은 생성기로 `python bench/soundness.py` 가 '제외' 판단의 건전성을 검사한다.
+- 만든 문제는 `similar` 기록(CTFKIT_HISTORY)에 '연습 문제' 로 남는다. 닮은 실제 문제를 `start` 하면 닮은 문제로 뜬다. 약점을 숨긴 문제는 기록에도 약점을 적지 않는다.
 
 ## 5-0. triage — 파일을 받으면 먼저
 

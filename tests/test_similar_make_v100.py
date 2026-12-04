@@ -1,5 +1,6 @@
 """이 문제 본 적 있음(similar)과 출제 모드(make)."""
 
+import random
 import sys
 from pathlib import Path
 
@@ -151,3 +152,22 @@ def test_make_aes_writes_only_source_and_answer(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "ctfkit serve" in out and "CBC 비트 플립" in out
     assert "admin=0;user=guest" in (tmp_path / "srv" / "chall.py").read_text(encoding="utf-8")   # IV 로 뒤집을 수 있는 자리
+
+
+def test_made_problem_is_remembered_and_hidden_weakness_not_leaked(tmp_path, monkeypatch, capsys):
+    """연습 문제를 기록해 두면, 닮은 실제 문제를 start 할 때 '연습했던 문제' 로 연결된다. 숨긴 약점은 기록에도 숨긴다."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CTFKIT_HISTORY", str(tmp_path / "history.jsonl"))
+    monkeypatch.setenv("CTFKIT_AGENT", "0")
+    assert main(["make", "rsa", "--weak", "fermat", "--seed", "3", "--out", "shown"]) == 0
+    assert main(["make", "rsa", "--seed", "4", "--out", "hidden"]) == 0
+    rows = similar.load()
+    assert len(rows) == 2 and "페르마" in rows[0]["result"] and "약점 숨김" in rows[1]["result"]
+    hidden_weak = maker.WEAKNESSES[random.Random(4).choice(maker.PRACTICE)][0]
+    assert hidden_weak not in rows[1]["result"]
+    # 같은 약점, 다른 시드 = 이름·숫자가 다른 '실제 문제'
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real" / "chall.py").write_text(maker.make_problem("fermat", 3, prefix="DH").source, encoding="utf-8")
+    capsys.readouterr()
+    main(["start", "real", "--root", str(tmp_path / "ws")])
+    assert "연습 문제 (RSA, 페르마" in capsys.readouterr().out
