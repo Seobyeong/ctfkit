@@ -17,6 +17,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 RESULTS = ROOT / "bench" / "agent_results.jsonl"
 
 SERIES = {"A": ("ctfkit 없음", "#f47230"), "B": ("ctfkit 있음", "#257de0")}   # 범주 색 1·2 (팔레트 검증된 순서)
@@ -24,6 +25,7 @@ TEXT, TEXT2, GRID, CHIP, SURFACE = "#191919", "#666666", "#e6e6e6", "#f3f3f3", "
 ABBR = {"ctfkit start": "start", "ctfkit": "ctfkit", "요약 읽기": "요약", "환경 찾기": "환경", "스크립트 작성": "작성",
         "실행": "실행", "파일 읽기": "읽기", "탐색": "탐색", "기타": "기타", "답": "답"}
 COL, LEFT, RIGHT, TOP, PLOT_H, LANE_H = 66, 92, 230, 92, 250, 30
+MIN_PLOT = 640   # 층계가 적어도 제목·설명이 잘리지 않는 그림 폭
 
 
 def load(path: Path = RESULTS) -> list[dict]:
@@ -66,12 +68,13 @@ def render(runs: dict, title: str) -> str:
     n = max(len(runs[c]["steps"]) for c in conds)
     top = max(sum(s["cost"] for s in runs[c]["steps"]) for c in conds) or 1
     ymax = _nice(top)
-    width = LEFT + COL * n + RIGHT
+    col = max(COL, MIN_PLOT // n)
+    width = LEFT + col * n + RIGHT
     lanes_y = TOP + PLOT_H + 46
     height = lanes_y + LANE_H * len(conds) + 64
 
     def x(i):    # i 번째 층계의 오른쪽 끝 (0 = 시작)
-        return LEFT + COL * i
+        return LEFT + col * i
 
     def y(v):
         return TOP + PLOT_H - PLOT_H * v / ymax
@@ -96,7 +99,7 @@ def render(runs: dict, title: str) -> str:
         out.append(f'<line x1="{LEFT}" x2="{x(n)}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{GRID}" stroke-width="1"/>'
                    f'<text x="{LEFT - 8}" y="{y(v) + 4:.1f}" font-size="11" fill="{TEXT2}" text-anchor="end">{_tick(v)}</text>')
     for i in range(1, n + 1):
-        out.append(f'<text x="{x(i) - COL / 2:.1f}" y="{TOP + PLOT_H + 18}" font-size="11" fill="{TEXT2}" '
+        out.append(f'<text x="{x(i) - col / 2:.1f}" y="{TOP + PLOT_H + 18}" font-size="11" fill="{TEXT2}" '
                    f'text-anchor="middle">{i}</text>')
     out.append(f'<text x="{x(n)}" y="{TOP + PLOT_H + 34}" font-size="11" fill="{TEXT2}" text-anchor="end">층계 (왕복) →</text>')
     out.append(f'<text x="{LEFT - 8}" y="{TOP - 12}" font-size="11" fill="{TEXT2}" text-anchor="end">누적 비용</text>')
@@ -150,8 +153,8 @@ def render(runs: dict, title: str) -> str:
             label = ("✕ " if err else "") + chip_text(s["acts"])
             tip = f'{name} {i + 1}층계: ' + ", ".join(a + (" (오류)" if e else "") for a, e in zip(s["acts"], s["errors"]))
             stroke = f' stroke="{TEXT}" stroke-width="1.5"' if err else ""
-            out.append(f'<g><title>{escape(tip)}</title><rect x="{x(i) + 2}" y="{ly + 3}" width="{COL - 4}" height="{LANE_H - 6}" '
-                       f'rx="4" fill="{CHIP}"{stroke}/><text x="{x(i) + COL / 2:.1f}" y="{ly + 19}" font-size="11" '
+            out.append(f'<g><title>{escape(tip)}</title><rect x="{x(i) + 2}" y="{ly + 3}" width="{col - 4}" height="{LANE_H - 6}" '
+                       f'rx="4" fill="{CHIP}"{stroke}/><text x="{x(i) + col / 2:.1f}" y="{ly + 19}" font-size="11" '
                        f'fill="{TEXT}" text-anchor="middle">{escape(label)}</text></g>')
     foot = height - 32
     out.append(f'<text x="{LEFT}" y="{foot}" font-size="11" fill="{TEXT2}">탐색=ls·file·strings 등, 읽기=cat·Read, '
@@ -205,7 +208,12 @@ def main(argv=None) -> int:
         print(f"{args.problem}: 층계 기록이 있는 유효한 실행이 없습니다.", file=sys.stderr)
         return 1
     any_row = next(r for r in runs.values() if r)
-    title = args.title or f"에이전트가 문제를 푼 층계: {any_row.get('title') or args.problem}"
+    name = any_row.get("title")
+    if not name:   # 모의 문제는 기록에 제목이 없다
+        from bench.agent import PROBLEMS
+
+        name = f"모의 문제 '{PROBLEMS[args.problem][0]}'" if args.problem in PROBLEMS else args.problem
+    title = args.title or f"에이전트가 문제를 푼 층계: {name}"
     out = Path(args.out) if args.out else ROOT / "docs" / f"timeline-{args.problem}.svg"
     out.write_text(render(runs, title), encoding="utf-8")
     print(f"그림: {out}")

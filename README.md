@@ -14,6 +14,12 @@
 Claude Code 같은 에이전트가 문제를 푸는 실제 기록 142개를 분석해 보니([bench/agent_logs.py](bench/agent_logs.py)), 비용은 왕복 수가 정했고
 왕복의 상당수는 *안 되는 공격* 을 시도하는 데 쓰였습니다. 스크립트 작성 → 실행 → 결과 읽기 → 버리기.
 
+![에이전트가 문제를 푼 층계](docs/timeline-nested.svg)
+
+<sub>실제 Claude 에이전트(Sonnet)가 같은 문제를 ctfkit 없이/있이 푼 기록입니다. 계단 하나가 왕복 하나이고, 아래 칸은 그 층계에서 한 일입니다.
+ctfkit 없이는 탐색을 세 번 하고 스크립트를 돌린 뒤 답했고, ctfkit 이 있으면 `start` 한 번 뒤 바로 답했습니다.
+이 문제는 모의 문제이고 다른 문제에서는 이득이 없기도 했습니다 → [층계로 본 실행](#층계로-본-실행).</sub>
+
 **2. 아이디어: "무엇을 해 보라" 가 아니라 "무엇은 안 된다" 를 증명해서 알려 준다.**
 도구가 공격을 추측해 추천하면, 틀린 추천 하나가 정답 경로를 가립니다. 그래서 ctfkit 은 반대로 갑니다. 공격마다 전제 조건을 두고, 소스를
 파싱(ast)해서 **전제가 코드상 거짓일 때만** 그 공격을 지웁니다. 확실하지 않으면 아무 말도 하지 않습니다. 모르는 것이 기본값입니다.
@@ -629,6 +635,32 @@ python bench/agent.py --problems rsa-src --repeat 1 --write    # 실행한 사�
 ```
 
 문제별 결과는 [bench/AGENT.md](bench/AGENT.md)에 있습니다.
+
+### 층계로 본 실행
+
+비용 숫자만으로는 *어디서* 아꼈는지(또는 못 아꼈는지) 보이지 않습니다. `agent.py` 가 왕복(층계)마다 한 일의 종류·오류·비용을
+기록하고(명령 내용은 남기지 않음), `bench/timeline.py` 가 ctfkit 없음/있음을 한 그림에 그립니다. 문제마다 3번씩 돌려 비용이 중앙값인
+실행을 그렸습니다 (v1.1.0, 12/04).
+
+| 문제 | 층계 (A → B) | 비용 | 그림 |
+| --- | --- | --- | --- |
+| 모의: 중첩 압축 + 두 번 인코딩 + 미끼 | 5 → 2 | -32% | [timeline-nested.svg](docs/timeline-nested.svg) |
+| 모의: RSA 소스 + 출력 (가까운 소수) | 4 → 2 | -17% | [timeline-rsa-src.svg](docs/timeline-rsa-src.svg) |
+| 개발용 실제 드림핵: 62글자 비즈네르 | 5 → 5 | **+1%** | [timeline-real-c1fcbc.svg](docs/timeline-real-c1fcbc.svg) |
+
+![실제 문제의 층계](docs/timeline-real-c1fcbc.svg)
+
+**그림에서 찾은 것:** 실제 문제에서 `start` 는 첫 층계에서 **정답 플래그를 냈는데도**, 에이전트는 **3번 모두** 파일을 다시 읽거나 스크립트를 돌려(1~4층계 더)
+직접 확인했습니다. 그래서 층계 수가 같아졌습니다. 근거 줄에 보이는 평문 앞부분(`De gTI5t4Xzc ...`)이 깨져 보여
+믿지 못한 것으로 보입니다 (추정). 비용 표만 봤다면 "이 문제는 효과 없음" 으로 끝났을 것을, 층계 그림이 "답은 맞혔는데 신뢰를 못 받았다"
+로 바꿔 줍니다. 다음 개선 후보로 [ROADMAP](docs/ROADMAP.md) 에 적었습니다.
+
+모의 문제 둘은 예전에 실패를 보고 고친 문제라 처음 보는 문제의 기대값으로 쓰지 않습니다.
+
+```bash
+python bench/agent.py --problems nested --repeat 3 --write   # 층계 기록이 함께 남는다 (사용량 주의)
+python bench/timeline.py --problem nested                    # docs/timeline-nested.svg
+```
 
 ### 푼 문제당 비용과 95% 범위
 

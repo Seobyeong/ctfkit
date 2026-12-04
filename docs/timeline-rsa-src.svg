@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="962" height="512" viewBox="0 0 962 512" font-family="-apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" role="img" aria-label="에이전트가 문제를 푼 층계: 모의 문제 &#x27;RSA 소스 + 출력 파일 (가까운 소수)&#x27;">
+<rect width="962" height="512" fill="#ffffff"/>
+<text x="92" y="30" font-size="17" font-weight="600" fill="#191919">에이전트가 문제를 푼 층계: 모의 문제 &#x27;RSA 소스 + 출력 파일 (가까운 소수)&#x27;</text>
+<text x="92" y="52" font-size="12" fill="#666666">계단 하나 = 에이전트의 왕복 하나, 높이 = 그 왕복의 비용. 아래 칸은 층계마다 한 일 (✕ 오류). 같은 문제·모델, 조건마다 비용이 중앙값인 실행.</text>
+<rect x="92" y="64" width="14" height="4" rx="2" fill="#f47230"/><text x="112" y="70" font-size="12" fill="#191919">ctfkit 없음</text>
+<rect x="244" y="64" width="14" height="4" rx="2" fill="#257de0"/><text x="264" y="70" font-size="12" fill="#191919">ctfkit 있음</text>
+<line x1="92" x2="732" y1="342.0" y2="342.0" stroke="#e6e6e6" stroke-width="1"/><text x="84" y="346.0" font-size="11" fill="#666666" text-anchor="end">$0</text>
+<line x1="92" x2="732" y1="279.5" y2="279.5" stroke="#e6e6e6" stroke-width="1"/><text x="84" y="283.5" font-size="11" fill="#666666" text-anchor="end">$0.0125</text>
+<line x1="92" x2="732" y1="217.0" y2="217.0" stroke="#e6e6e6" stroke-width="1"/><text x="84" y="221.0" font-size="11" fill="#666666" text-anchor="end">$0.025</text>
+<line x1="92" x2="732" y1="154.5" y2="154.5" stroke="#e6e6e6" stroke-width="1"/><text x="84" y="158.5" font-size="11" fill="#666666" text-anchor="end">$0.0375</text>
+<line x1="92" x2="732" y1="92.0" y2="92.0" stroke="#e6e6e6" stroke-width="1"/><text x="84" y="96.0" font-size="11" fill="#666666" text-anchor="end">$0.05</text>
+<text x="172.0" y="360" font-size="11" fill="#666666" text-anchor="middle">1</text>
+<text x="332.0" y="360" font-size="11" fill="#666666" text-anchor="middle">2</text>
+<text x="492.0" y="360" font-size="11" fill="#666666" text-anchor="middle">3</text>
+<text x="652.0" y="360" font-size="11" fill="#666666" text-anchor="middle">4</text>
+<text x="732" y="376" font-size="11" fill="#666666" text-anchor="end">층계 (왕복) →</text>
+<text x="84" y="80" font-size="11" fill="#666666" text-anchor="end">누적 비용</text>
+<polyline points="92,342.0 92,264.5 252,264.5 252,251.2 412,251.2 412,235.1 572,235.1 572,211.6 732,211.6" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>ctfkit 없음 1층계: 탐색 — $0.015 (누적 $0.015)</title><circle cx="92" cy="264.5" r="12" fill="transparent"/><circle cx="92" cy="264.5" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>ctfkit 없음 2층계: 파일 읽기 — $0.003 (누적 $0.018)</title><circle cx="252" cy="251.2" r="12" fill="transparent"/><circle cx="252" cy="251.2" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>ctfkit 없음 3층계: 실행 — $0.003 (누적 $0.021)</title><circle cx="412" cy="235.1" r="12" fill="transparent"/><circle cx="412" cy="235.1" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>ctfkit 없음 4층계: 답 — $0.005 (누적 $0.026)</title><circle cx="572" cy="211.6" r="12" fill="transparent"/><circle cx="572" cy="211.6" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/></g>
+<polyline points="92,342.0 92,273.3 252,273.3 252,233.3 412,233.3" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>ctfkit 있음 1층계: ctfkit start — $0.014 (누적 $0.014)</title><circle cx="92" cy="273.3" r="12" fill="transparent"/><circle cx="92" cy="273.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>ctfkit 있음 2층계: 답 — $0.008 (누적 $0.022)</title><circle cx="252" cy="233.3" r="12" fill="transparent"/><circle cx="252" cy="233.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/></g>
+<line x1="732" x2="742" y1="211.6" y2="211.6" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="748" y="215.6" font-size="12" font-weight="600" fill="#191919">ctfkit 없음: 4층계, $0.026</text><text x="748" y="231.6" font-size="11" fill="#666666">풀었음</text>
+<line x1="412" x2="742" y1="247.6" y2="247.6" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="748" y="251.6" font-size="12" font-weight="600" fill="#191919">ctfkit 있음: 2층계, $0.022</text><text x="748" y="267.6" font-size="11" fill="#666666">풀었음</text>
+<text x="92" y="378" font-size="12" font-weight="600" fill="#191919">층계마다 한 일</text>
+<rect x="8" y="397" width="4" height="12" rx="2" fill="#f47230"/><text x="16" y="407" font-size="11" fill="#191919">ctfkit 없음</text>
+<g><title>ctfkit 없음 1층계: 탐색</title><rect x="94" y="391" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="172.0" y="407" font-size="11" fill="#191919" text-anchor="middle">탐색</text></g>
+<g><title>ctfkit 없음 2층계: 파일 읽기</title><rect x="254" y="391" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="332.0" y="407" font-size="11" fill="#191919" text-anchor="middle">읽기</text></g>
+<g><title>ctfkit 없음 3층계: 실행</title><rect x="414" y="391" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="492.0" y="407" font-size="11" fill="#191919" text-anchor="middle">실행</text></g>
+<g><title>ctfkit 없음 4층계: 답</title><rect x="574" y="391" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="652.0" y="407" font-size="11" fill="#191919" text-anchor="middle">답</text></g>
+<rect x="8" y="427" width="4" height="12" rx="2" fill="#257de0"/><text x="16" y="437" font-size="11" fill="#191919">ctfkit 있음</text>
+<g><title>ctfkit 있음 1층계: ctfkit start</title><rect x="94" y="421" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="172.0" y="437" font-size="11" fill="#191919" text-anchor="middle">start</text></g>
+<g><title>ctfkit 있음 2층계: 답</title><rect x="254" y="421" width="156" height="24" rx="4" fill="#f3f3f3"/><text x="332.0" y="437" font-size="11" fill="#191919" text-anchor="middle">답</text></g>
+<text x="92" y="480" font-size="11" fill="#666666">탐색=ls·file·strings 등, 읽기=cat·Read, 작성=스크립트 쓰기, 실행=python, 환경=python 위치 찾기, 요약=AGENTS.md 읽기, 답=도구 없이 답함</text><text x="92" y="496" font-size="11" fill="#666666">출처: bench/agent_results.jsonl (bench/timeline.py 로 다시 그림)</text>
+</svg>
