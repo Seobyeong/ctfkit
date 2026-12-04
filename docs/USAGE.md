@@ -176,6 +176,38 @@ ctfkit brief output.txt        # '이름 = 정수' 값, n·c 가 있으면 가�
   남기는 것: 로직, 표준과 다른 0~255 순열(직접 만든 S-box), 문장, 독스트링, 주석. getattr·eval·exec·pickle 이 보이면 함수는 줄이지 않는다.
 - 종료 코드: 판정·값이 있으면 0, 없으면 1.
 
+## 4-11. serve — 서버 문제를 내 컴퓨터에 띄우기
+
+```bash
+ctfkit serve chall --port 1337            # 접속마다 ./chall 실행 (윈도우의 ELF 는 WSL 로)
+ctfkit serve prob.py --port 1337          # input/print 로 대화하는 파이썬 서버
+ctfkit serve chall --flag 'DH{test}' --once   # 가짜 플래그를 정하고, 접속 한 번만 받고 끝냄
+```
+- 127.0.0.1 에만 연다. 주고받은 내용은 `serve-log/<시각>-<번호>.txt` 에 `>>>`(보낸 것)·`<<<`(받은 것)으로 남는다.
+- 가짜 플래그(기본 `DH{local_test_flag}`)는 프로그램 폴더에 `flag`·`flag.txt` 가 없을 때만 만들고 끝나면 지운다.
+- `start` 는 Dockerfile·docker-compose·xinetd·socat 스크립트를 읽어 포트·실행 명령·플래그 위치를 적고, 이 명령을 '다음' 첫 줄로 낸다.
+  웹 서버(Flask·Node 등)로 보이면 `docker compose up --build` 를 안내한다.
+
+## 4-12. similar — 이 문제 본 적 있음
+
+```bash
+ctfkit similar chall.py                          # 닮은 예전 문제와 달라진 줄
+ctfkit similar old/chall.py --add --note "페르마"   # 예전에 푼 문제를 기록에 더함
+```
+- 지문: 주석을 지우고 변수 이름·숫자·문자열을 종류만 남긴 토큰 4개씩의 해시. 닮음 = 자카드 유사도, 60% 이상만 보여 준다.
+- 기록: `~/.ctfkit/history.jsonl` (`CTFKIT_HISTORY` 로 바꿈, `none` 이면 끔). 플래그는 적지 않는다. `start` 가 소스마다 자동으로 찾고 기록한다.
+- 달라진 줄: 이름·숫자만 바꾼 줄은 같은 줄로 보고, 구조가 바뀐 줄만 보여 준다 (예전 파일이 지워졌으면 생략).
+
+## 4-13. make — 출제 모드 (연습 문제)
+
+```bash
+ctfkit make rsa                     # 약점을 숨긴 무작위 RSA 문제 → practice-random-<시드>/
+ctfkit make rsa --weak wiener       # 약점 지정: fermat, small-e, wiener, small-factor, shared-prime, none
+ctfkit make rsa --list
+```
+- 폴더에는 `chall.py`·`output.txt` 만, 정답은 폴더 옆 `<폴더>-정답.md` (안에 두면 `start` 가 정답 파일에서 플래그를 찾는다).
+- 같은 생성기로 `python bench/soundness.py` 가 '제외' 판단의 건전성을 검사한다.
+
 ## 5-0. triage — 파일을 받으면 먼저
 
 ```bash

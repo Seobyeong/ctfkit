@@ -32,6 +32,10 @@ $ cat rsa_hard/AGENTS.md                       # 에이전트가 가장 먼저 �
 
 사람에게는 시간을, 에이전트에게는 토큰을 아껴 줍니다. ctfkit 은 AI API 를 부르지 않는 평범한 파이썬 도구라 키도 비용도 필요 없습니다.
 
+**그 "제외" 를 믿어도 되나?** 도구가 약점을 알고 있으니 거꾸로 문제를 낼 수도 있습니다(출제 모드, `ctfkit make`). 약점을 심고
+소스 모양을 매번 바꾼 RSA 문제 **1800개**를 만들어 넣어 봤습니다. 정답 공격을 잘못 지운 경우 **0 / 1500**,
+지어낸 플래그 **0 / 1800** 입니다 ([자세히](#제외-판단의-건전성-퍼징)).
+
 **3. 검증: 머신러닝처럼 개발용과 평가용 문제를 나눴습니다.**
 실패한 문제를 보고 고친 뒤 같은 문제로 다시 재면 좋아 보이는 게 당연합니다(테스트 데이터 누수). 그래서 실제 드림핵 문제를
 **개발용**(보고 고쳐도 됨)과 **평가용**(열어 보기 전에 코드를 커밋으로 고정하고 한 번만 잼)으로 나눴습니다. 평가용 문제에서
@@ -120,6 +124,8 @@ ctfkit ui                                 # 그래픽 화면
 | | `triage` | 파일 하나를 한 번에 분석: 형식·플래그·숨은 파일·ZIP 내용·EXIF·보호 기법 |
 | | `auto` | 여러 겹으로 인코딩된 글자를 자동으로 풀어 플래그까지의 경로를 찾음 |
 | | `brief` | AI 에이전트용 요약: 소스에서 성립하지 않는 공격(제외)과 후보, 의미 없는 부분만 줄인 소스, 값 파일 |
+| | `similar` | 이 문제 본 적 있음: 소스 구조가 닮은 예전 문제와 **달라진 줄** (`start` 가 자동으로 기록·검색) |
+| | `serve` | 서버 문제의 프로그램을 127.0.0.1 에 띄움 (접속마다 실행, 가짜 플래그, 주고받은 내용 기록, 윈도우에서 ELF 는 WSL) |
 | 암호·인코딩 | `codec` | 인코딩/디코딩 26종: base64/58/32/85·ascii85, hex, 2진·8진·10진 코드, URL, HTML 엔티티, 이스케이프, quoted-printable, 모스 부호, A1Z26, gzip·zlib, ROT13·ROT47, 시저, 아트배시, 뒤집기, 레일 펜스, 비즈네르, XOR |
 | | `crack` | 키 없이 고전 암호 해독 (시저, 비즈네르, 레일 펜스, 반복 키 XOR) |
 | | `rsa` | 약한 RSA: 소인수분해, 복호, 비너(작은 d), 공통 모듈러스 |
@@ -134,6 +140,7 @@ ctfkit ui                                 # 그래픽 화면
 | | `jwt` | JWT 디코드, `alg:none`·재서명 변조, HS256 시크릿 사전 공격 |
 | 작업 | `workspace` | 문제별 작업 폴더, 명령 기록, 풀이 노트 |
 | | `config` | 대회별 설정: 플래그 형식, 허용 호스트 (대회 폴더의 `.ctfkit.json`) |
+| | `make` | 출제 모드: 약점을 골라(또는 숨겨서) RSA 연습 문제 생성. 정답은 폴더 밖에 |
 | | `doctor` | 외부 도구(file, strings, exiftool, binwalk, zsteg, checksec, tshark) 설치 상태 확인 |
 | | `ui` | 위 명령을 모두 쓸 수 있는 그래픽 화면 |
 
@@ -281,6 +288,71 @@ $ ctfkit rev info chall --sections   # 아키텍처, 섹션, 함수 심볼
 $ ctfkit template pwn chall --port 31337 > solve.py
 $ ctfkit template rsa -n N -e 3 -c C > rsa.py     # 표준 라이브러리만으로 도는 풀이 (작은 e, 페르마)
 ```
+
+### 서버가 필요한 문제
+
+워게임 문제의 상당수는 서버에 접속해야 풀립니다. 보통 함께 주는 배포 파일(Dockerfile, docker-compose, xinetd, socat 스크립트)을
+`start` 가 읽어 **포트·실행 명령·플래그 위치**를 적고, 같은 프로그램을 내 컴퓨터에 띄우는 명령을 첫 '다음' 으로 냅니다.
+
+```
+$ ctfkit start prob                 # chall(ELF) + chall.c + Dockerfile
+...
+서버: 이미지: ubuntu:22.04, 사용자 ctf
+서버: 포트: 8080 (files/Dockerfile)
+서버: 실행: `socat TCP-LISTEN:8080,reuseaddr,fork EXEC:./chall,stderr` (files/Dockerfile)
+서버: 플래그 위치: /home/ctf/flag (files/Dockerfile)
+서버: 로컬에서 띄우기: `ctfkit serve files/chall --port 8080` (127.0.0.1, 가짜 플래그, 주고받은 내용은 serve-log/ 에)
+다음: serve files/chall --port 8080
+```
+
+`serve` 는 socat 처럼 접속마다 프로그램을 새로 띄우고 입출력을 소켓에 잇습니다. 원격 서버가 닫혔거나 횟수 제한이 있어도
+풀이 스크립트를 로컬에서 먼저 맞춰 볼 수 있습니다.
+
+```
+$ ctfkit serve files/chall --port 8080
+서버: 127.0.0.1:8080 → wsl -- stdbuf -o0 -e0 /mnt/c/.../prob/files/chall
+가짜 플래그: DH{local_test_flag} → flag, flag.txt (끝나면 지움)
+$ cat serve-log/210357-1.txt       # 접속 하나에서 오간 내용 (>>> 보낸 것, <<< 받은 것)
+<<< name?
+>>> kim
+<<< hi kim
+<<< DH{local_test_flag}
+# 종료 코드 0
+```
+
+- **127.0.0.1 에만 엽니다.** 밖에서는 접속할 수 없습니다. 공격을 대신 하지 않고, 띄우고 기록만 합니다.
+- 윈도우에서 리눅스 실행 파일(ELF)은 WSL 로 실행합니다. `.py` 서버는 지금 파이썬으로 실행합니다.
+- 가짜 플래그는 프로그램 폴더에 `flag`·`flag.txt` 가 없을 때만 만들고 끝나면 지웁니다. `/flag` 같은 절대 경로는 Docker 로 띄워야 합니다.
+- 웹 서버(Flask·Node 등)로 보이면 `serve` 대신 `docker compose up --build` 를 안내합니다.
+
+### 예전에 본 문제와 닮았을 때
+
+CTF 문제는 같은 뼈대에 한두 줄만 바꿔 다시 나오는 일이 많습니다. `start` 는 소스를 볼 때마다 **변수 이름·숫자·문자열을 지운 모양**의
+지문을 이 컴퓨터에 기록하고(`~/.ctfkit/history.jsonl`, 플래그는 적지 않음), 닮은 예전 문제가 있으면 **달라진 줄**과 함께 알려 줍니다.
+
+```
+$ ctfkit start two                  # 예전에 풀었던 RSA 문제에서 q 를 만드는 줄만 바꾼 문제
+...
+닮은 문제: files/chall.py ↔ files/chall.py (79% 닮음, 2026-12-04 20:52) — 못 찾음 · ~/ctf/one
+  달라진 줄 L2: from gmpy2 import next_prime
+  달라진 줄 L8: q = next_prime(p)
+```
+
+'닮음' 은 구조가 닮았다는 뜻이지 같은 약점이라는 뜻이 아닙니다. 그래서 점수만 보여 주지 않고 **달라진 줄**, 곧 출제자가 바꿨을
+가능성이 큰 곳을 보여 줍니다. 예전에 푼 문제를 직접 넣을 수도 있습니다: `ctfkit similar old/chall.py --add --note "페르마"`.
+
+### 연습 문제 만들기 (출제 모드)
+
+```
+$ ctfkit make rsa --seed 7          # 약점을 숨긴 무작위 문제 (시드를 빼면 매번 다른 문제)
+문제를 만들었습니다: practice-random-7  (chall.py · output.txt)
+약점: 숨김 - 소스를 보고 맞혀 보세요
+정답: practice-random-7-정답.md  (풀기 전에 열지 마세요)
+$ ctfkit make rsa --list            # fermat, small-e, wiener, small-factor, shared-prime, none
+```
+
+같은 약점이라도 소스 모양(소수를 만드는 방법, e 를 적는 방법, 쓸모없는 코드)이 매번 다릅니다. 정답 파일은 문제 폴더 **밖**에 둡니다.
+안에 두면 `start` 가 정답 파일에서 플래그를 "찾아" 버리기 때문입니다(만들면서 실제로 겪었습니다).
 
 ## 그래픽 화면
 
@@ -445,6 +517,28 @@ python bench/run.py     # 토큰·시간
 - **아직 못 푸는 것:** base62, base45, uuencode, 아핀 암호, 베이컨 암호, 4바이트 XOR 키. 표에서 빼지 않고 남겨 둡니다.
 
 인코딩별 결과는 [bench/SOLVE.md](bench/SOLVE.md)에 있습니다.
+
+### 제외 판단의 건전성 (퍼징)
+
+'제외' 는 "이 공격은 코드상 안 된다" 는 주장이라, 틀리면 정답 경로를 지웁니다. 손으로 만든 예제 몇 개로는 믿을 근거가 약해서,
+출제 모드의 생성기로 **약점과 정답을 아는 문제**를 대량으로 만들어 판단 규칙에 넣었습니다 (`python bench/soundness.py`).
+
+| 약점 | 문제 | 틀린 제외 | 자동 풀이 | 문제당 지운 공격 |
+| --- | --- | --- | --- | --- |
+| 페르마 (가까운 소수) | 300 | 0 | 100% | 3.8 |
+| 작은 e | 300 | 0 | 100% | 3.8 |
+| 비너 (작은 d) | 300 | 0 | 100% | 3.0 |
+| 작은 소인수 | 300 | 0 | 100% | 4.0 |
+| 공통 소인수 | 300 | 0 | 100% | 5.0 |
+| 대조군 (약점 없음) | 300 | - | 0% (풀리면 안 됨) | 5.0 |
+
+- 생성기는 일부러 헷갈리는 모양도 만듭니다: `e = 65537` 을 넣었다가 `e = 3` 으로 바꾸기, 소수를 함수 안·목록·기본 인자로 만들기,
+  비트 수를 변수로 넘기기. 이런 모양에서 ctfkit 은 판단하지 않고(모름) 넘어갑니다.
+- 만들면서 생성기 쪽 실수를 하나 찾았습니다. "작은 소인수 + 소수 세 개" 모양은 작은 소수를 찾아도 남은 수를 또 소인수분해해야 해서
+  사실상 풀 수 없는 문제였습니다. 그 모양을 뺐습니다.
+- **한계:** 생성기가 만드는 모양만 검사합니다. 다른 라이브러리·다른 언어의 소스, 생성기에 없는 약점에 대한 건전성은 보장하지 않습니다.
+
+소스 모양별 결과는 [bench/SOUNDNESS.md](bench/SOUNDNESS.md)에 있습니다.
 
 ### 토큰·시간
 
@@ -689,11 +783,12 @@ class Atbash(Transform):
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 테스트 1008개
+pytest                                   # 테스트 1035개
 pytest --cov=ctfkit --cov-report=term    # 커버리지 (CI 기준 70% 이상)
 python bench/solve.py --write            # 해결률을 다시 재서 bench/SOLVE.md 갱신
 python bench/run.py --write              # 토큰·시간을 다시 재서 bench/RESULTS.md 갱신
 python bench/readme_check.py             # 설치된 ctfkit 으로 이 README 의 예시가 그대로 나오는지 확인
+python bench/soundness.py --write        # 출제 모드로 1800문제를 만들어 '제외' 의 건전성 검사 → bench/SOUNDNESS.md
 python bench/demo.py                     # 예제 문제로 실제 명령을 실행해 docs/demo.gif 를 다시 만듦
 ```
 
