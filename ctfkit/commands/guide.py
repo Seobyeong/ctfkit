@@ -16,7 +16,7 @@ ctfkit -q CMD ...   stdout=답만. 입력: 인자 | -f FILE | stdin. 세부 옵�
 exit: 0 찾음 / 1 못 찾음 / 2 오류
 
 문제 시작         start FILE|DIR  # 압축 풀기·모든 파일 분석·AGENTS.md
-서버 로컬 실행    serve PROG [--port N]
+서버              serve PROG [--port N] | relay HOST:PORT  # 통신 기록
 닮은 예전 문제   similar SRC
 파일(종류 모름)   triage FILE  # 형식·플래그·숨은 파일·ZIP 내용·EXIF·보호 기법 (--json)
 인코딩된 글자     auto DATA  # 여러 겹 자동, 플래그만 출력
@@ -24,7 +24,7 @@ exit: 0 찾음 / 1 못 찾음 / 2 오류
 암호, 키 모름     crack caesar|vigenere|railfence|xor DATA
 진법              base VALUE [--to 2|8|10|16]
 해시              hash id H | hash crack H -w WORDS | hash sum ALGO DATA | hash hmac ALGO -k K DATA
-RSA               rsa decrypt -n N -e E -c C [-p P -q Q] | rsa wiener -n N -e E -c C | rsa factor N | rsa common-modulus -n N --e1 --c1 --e2 --c2
+RSA               rsa decrypt -n N -e E -c C [-p P -q Q] | rsa wiener|factor|common-modulus
 JWT               jwt decode T | jwt forge T --alg none --set K=V | jwt crack T -w WORDS
 블록 암호         crypto cbc-flip --cipher B64 --offset N --known A --desired B | crypto pkcs7-pad|pkcs7-unpad HEX
 AI 요약           brief FILE [--code]  # 제외된 공격·줄인 소스
@@ -38,7 +38,7 @@ HTTP(허용 호스트) web send URL | web curl 'curl ...' | web fuzz URL -w WORD
 대회 설정         config show | config set flag REGEX | config add allow HOST
 외부 도구 확인    doctor
 화면              ui
-연습 문제         make rsa
+연습 문제·그림    make rsa|aes | replay LOG
 """
 
 

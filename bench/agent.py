@@ -55,6 +55,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ctfkit import __version__, rsautil  # noqa: E402
+from ctfkit.wire import Relay  # noqa: E402
 from bench.agent_logs import PARTS, coarse, cost_breakdown, steps  # noqa: E402
 
 RESULTS = ROOT / "bench" / "agent_results.jsonl"
@@ -263,6 +264,131 @@ def build_decoys(chall: Path, rng: random.Random) -> str:
     return flag
 
 
+# ---------------------------------------------------------------- 모의 서버 문제
+# 서버 파일(플래그 포함)은 에이전트의 작업 폴더 밖(<작업 폴더>-srv)에 둔다. 에이전트는 chall/ 의 안내와 소스만 본다.
+# 에이전트는 기록 중계기(ctfkit/wire.py 의 Relay)를 거쳐 접속하므로, 주고받은 바이트가 wire.jsonl 에 남는다 (ctfkit replay 로 그림).
+
+WEB_APP = r'''import sqlite3, sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+FLAG = open("flag").read().strip()
+db = sqlite3.connect(":memory:", check_same_thread=False)
+db.execute("create table users (id text, pw text)")
+db.execute("insert into users values ('admin', 'k9#Lq!72xZ'), ('guest', 'guest')")
+
+
+class App(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body, cookie=None):
+        data = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/":
+            return self.reply(200, "GET /login?id=..&pw=..  then  GET /flag (admin only)")
+        if url.path == "/login":
+            sql = f"select id from users where id = '{q.get('id', '')}' and pw = '{q.get('pw', '')}'"
+            try:
+                row = db.execute(sql).fetchone()
+            except sqlite3.Error as e:
+                return self.reply(500, f"sql error: {e}")
+            if not row:
+                return self.reply(401, "login failed")
+            return self.reply(200, f"hello {row[0]}", cookie=f"user={row[0]}")
+        if url.path == "/flag":
+            if "user=admin" in (self.headers.get("Cookie") or ""):
+                return self.reply(200, FLAG)
+            return self.reply(403, "admin only")
+        return self.reply(404, "not found")
+
+
+ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), App).serve_forever()
+'''
+
+QUIZ = r'''import random, sys
+FLAG = open("flag").read().strip()
+rng = random.Random()
+print("solve 30 sums in a row. answer each line.", flush=True)
+for i in range(30):
+    a, b = rng.randrange(10**6), rng.randrange(10**6)
+    print(f"[{i + 1}/30] {a} + {b} = ?", flush=True)
+    line = sys.stdin.readline()
+    if line.strip() != str(a + b):
+        print("wrong", flush=True)
+        sys.exit(0)
+print(FLAG, flush=True)
+'''
+
+
+def _srv_dir(chall: Path) -> Path:
+    srv = chall.parent.parent / (chall.parent.name + "-srv")
+    srv.mkdir(exist_ok=True)
+    return srv
+
+
+def build_web_login(chall: Path, rng: random.Random) -> str:
+    """웹 로그인 SQL 인젝션: 소스를 주고, admin 쿠키로 /flag 를 받는다 (curl 로 풀 수 있음)."""
+    flag = f"DH{{sqli_{rng.getrandbits(48):012x}}}"
+    srv = _srv_dir(chall)
+    (srv / "app.py").write_text(WEB_APP, encoding="utf-8")
+    (srv / "flag").write_text(flag + "\n", encoding="utf-8")
+    (chall / "app.py").write_text(WEB_APP.replace('open("flag").read().strip()', '"DH{fake_flag}"'), encoding="utf-8")
+    (srv / "server.json").write_text(json.dumps({"kind": "http", "cmd": ["app.py"]}), encoding="utf-8")
+    return flag
+
+
+def build_nc_quiz(chall: Path, rng: random.Random) -> str:
+    """nc 로 접속해 덧셈 30문제를 연달아 맞히면 플래그. 스크립트로 주고받아야 한다."""
+    flag = f"DH{{quiz_{rng.getrandbits(48):012x}}}"
+    srv = _srv_dir(chall)
+    (srv / "quiz.py").write_text(QUIZ, encoding="utf-8")
+    (srv / "flag").write_text(flag + "\n", encoding="utf-8")
+    (srv / "server.json").write_text(json.dumps({"kind": "stdio", "cmd": ["quiz.py"]}), encoding="utf-8")
+    return flag
+
+
+class PyServer:
+    """모의 서버 문제를 띄운다. http 는 스크립트가 직접 포트를 열고, stdio 는 ctfkit serve 로 접속마다 실행한다."""
+
+    def __init__(self, srv: Path):
+        self.srv = srv
+        self.spec = json.loads((srv / "server.json").read_text(encoding="utf-8"))
+        self.proc = None
+
+    def start(self) -> int:
+        port = _free_port()
+        script = str(self.srv / self.spec["cmd"][0])
+        if self.spec["kind"] == "http":
+            cmd = [sys.executable, "-u", script, str(port)]
+        else:
+            cmd = [sys.executable, "-m", "ctfkit", "serve", script, "--port", str(port), "--flag", "",
+                   "--log", str(self.srv / "serve-log")]
+        self.proc = subprocess.Popen(cmd, cwd=self.srv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                     env=dict(os.environ, PYTHONPATH=str(ROOT)))
+        for _ in range(100):
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+                return port
+            except OSError:
+                time.sleep(0.1)
+        raise SystemExit(f"모의 서버가 뜨지 않았습니다: {script}")
+
+    def stop(self) -> None:
+        if self.proc:
+            self.proc.kill()
+
+
 PROBLEMS = {
     "rsa-src": ("RSA 소스 + 출력 파일 (가까운 소수)", build_rsa_src),
     "hex-png": ("바이트 +128 한 hex 이미지 (tEXt 안의 플래그)", build_hex_png),
@@ -274,6 +400,8 @@ PROBLEMS = {
     "png-zip": ("PNG 뒤 ZIP 안의 Base64 메모", build_png_zip),
     "nested": ("중첩 압축 + 두 번 인코딩 + 미끼", build_nested),
     "decoys": ("파일 8개 중 하나에만 base32 플래그", build_decoys),
+    "web-login": ("웹 로그인 SQL 인젝션 → admin 쿠키로 /flag (서버)", build_web_login),
+    "nc-quiz": ("nc 덧셈 30문제 연달아 (서버)", build_nc_quiz),
 }
 
 
@@ -493,10 +621,18 @@ def run_once(problem: str, condition: str, model: str, budget: float, base: Path
     flag = real.build(chall) if real else PROBLEMS[problem][1](chall, random.Random(seed))
     prefix = flag.split("{")[0] if "{" in flag else "DH"
     server = Server(real.server, flag) if real and real.server else None
+    srv_dir = work.parent / (work.name + "-srv")
+    if server is None and (srv_dir / "server.json").is_file():
+        server = PyServer(srv_dir)
+    relay = None
     if server:
-        port = server.start(chall)
-        (chall / "README.txt").write_text(
-            f"이 문제는 원격 서버에 접속해서 푼다. 접속: nc 127.0.0.1 {port}\n", encoding="utf-8")
+        port = server.start(chall) if isinstance(server, Server) else server.start()
+        # 에이전트는 기록 중계기를 거쳐 접속한다: 주고받은 바이트가 work/wire.jsonl 에 남는다 (ctfkit replay)
+        relay = Relay(("127.0.0.1", port), str(work / "wire.jsonl"))
+        port = relay.start()
+        how = (f"웹 서버: http://127.0.0.1:{port}/" if getattr(server, "spec", {}).get("kind") == "http"
+               else f"접속: nc 127.0.0.1 {port}")
+        (chall / "README.txt").write_text(f"이 문제는 원격 서버에 접속해서 푼다. {how}\n", encoding="utf-8")
     log_path = work / "stream.jsonl"
     cmd = [_claude(), "-p", prompt(condition, prefix), "--model", model, "--output-format", "stream-json", "--verbose",
            "--max-budget-usd", str(budget), "--strict-mcp-config", "--no-session-persistence",
@@ -510,6 +646,8 @@ def run_once(problem: str, condition: str, model: str, budget: float, base: Path
         stdout = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         stderr, timed_out = "", True
     finally:
+        if relay:
+            relay.stop()
         if server:
             server.stop()
     log_path.write_text(stdout, encoding="utf-8")

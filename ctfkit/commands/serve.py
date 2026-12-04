@@ -7,6 +7,7 @@
 서버가 필요한 문제를 원격 서버 없이 연습하고, 풀이 스크립트를 로컬에서 먼저 맞춰 보려는 것이다.
 - 127.0.0.1 에만 연다 (밖에서 접속할 수 없음).
 - 접속마다 주고받은 내용을 serve-log/ 에 남긴다 (>>> 보낸 것, <<< 받은 것). 무엇이 오갔는지 다시 볼 수 있다.
+  같은 내용을 시간과 함께 serve-log/wire.jsonl 에도 남긴다 → `ctfkit replay --wire serve-log/wire.jsonl` 로 그림.
 - 윈도우에서 리눅스 실행 파일(ELF)은 WSL 로 실행한다 (wsl 이 있어야 함).
 공격을 대신 하지 않는다. 띄우고 기록할 뿐이다.
 """
@@ -20,6 +21,7 @@ import time
 
 from ctfkit.console import log
 from ctfkit.registry import TransformError
+from ctfkit.wire import WireLog
 
 GUI_HINTS = {
     "serve": {
@@ -93,12 +95,18 @@ def _plant_flags(folder: str, flag: str) -> list[str]:
 class Session:
     """접속 하나: 프로그램을 띄우고 소켓과 잇는다. 주고받은 내용을 기록 파일에 적는다."""
 
-    def __init__(self, conn: socket.socket, cmd: list, cwd: str, log_path: str, timeout: int):
+    def __init__(self, conn: socket.socket, cmd: list, cwd: str, log_path: str, timeout: int,
+                 wire: "WireLog | None" = None, peer: str = ""):
         self.conn, self.cmd, self.cwd, self.log_path, self.timeout = conn, cmd, cwd, log_path, timeout
+        self.wire, self.wire_id = wire, (wire.new_conn() if wire else 0)
+        if wire:
+            wire.write(self.wire_id, "open", peer=peer, target=" ".join(os.path.basename(c) for c in cmd[-2:]))
         self.lock = threading.Lock()
         self.logf = None
 
     def _write(self, mark: str, data: bytes) -> None:
+        if self.wire:
+            self.wire.write(self.wire_id, "send" if mark == ">>>" else "recv", data)
         with self.lock:
             text = data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "")
             if not text:
@@ -150,6 +158,8 @@ class Session:
                     proc.kill()
                 code = proc.wait()
                 self.logf.write(f"# 종료 코드 {code}\n")
+                if self.wire:
+                    self.wire.write(self.wire_id, "close", code=code)
                 try:
                     self.conn.shutdown(socket.SHUT_RDWR)
                 except OSError:
@@ -164,6 +174,7 @@ def _run(args):
     cmd = command(args.program, args.args)
     cwd = os.path.dirname(os.path.abspath(args.program))
     os.makedirs(args.log, exist_ok=True)
+    wire = WireLog(os.path.join(args.log, "wire.jsonl"))
     planted = _plant_flags(cwd, args.flag) if args.flag else []
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -185,7 +196,7 @@ def _run(args):
             count += 1
             path = os.path.join(args.log, f"{time.strftime('%H%M%S')}-{count}.txt")
             log(f"[{count}] 접속 {addr[0]}:{addr[1]} → 기록 {path}")
-            session = Session(conn, cmd, cwd, path, args.timeout)
+            session = Session(conn, cmd, cwd, path, args.timeout, wire, f"{addr[0]}:{addr[1]}")
             if args.once:
                 session.run()
                 break
@@ -194,6 +205,7 @@ def _run(args):
         pass
     finally:
         server.close()
+        wire.close()
         for p in planted:
             try:
                 os.remove(p)
