@@ -100,7 +100,7 @@ STEPS = [  # (화면에 보일 명령, 실제 인자)
 
 def run_steps(cwd: Path, ctfkit: str) -> list[tuple[str, str]]:
     """명령을 실제로 실행한다. 출력에서 바꾸는 것은 임시 폴더 경로(→ ~/ctf) 하나뿐."""
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", NO_COLOR="1", CTFKIT_CONFIG="none")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", NO_COLOR="1", CTFKIT_CONFIG="none", CTFKIT_HISTORY="none")
     for k in ("CLAUDECODE", "AI_AGENT", "CTFKIT_AGENT"):  # 사람용 출력으로
         env.pop(k, None)
     shots = []

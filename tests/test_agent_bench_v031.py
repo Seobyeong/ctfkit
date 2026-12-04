@@ -193,3 +193,48 @@ def test_per_solve_counts_failed_runs_and_bootstrap_brackets_value():
     rows = [{"problem": "p", "condition": c, "valid": v, "set": "eval"} for c, v in (("A", True), ("B", True), ("B", False))]
     grouped = agent_logs.group_rows(rows, lambda r: True)
     assert len(grouped["p"]["A"]) == 1 and len(grouped["p"]["B"]) == 1
+
+
+def _steps_stream():
+    events = [
+        {"type": "assistant", "message": {"id": "m1", "usage": _usage(3000, 5000), "content": [
+            {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls chall"}},
+            {"type": "tool_use", "id": "t2", "name": "Read", "input": {"file_path": "chall/a.py"}}]}},
+        {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "a.py"},
+                                                 {"type": "tool_result", "tool_use_id": "t2", "content": "x"}]}},
+        {"type": "assistant", "message": {"id": "m2", "usage": _usage(1000, 8000), "content": [
+            {"type": "tool_use", "id": "t3", "name": "Bash", "input": {"command": "python3 solve.py"}}]}},
+        {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t3", "is_error": True,
+                                                  "content": "Python was not found"}]}},
+        {"type": "assistant", "message": {"id": "m3", "usage": _usage(200, 9000), "content": [{"type": "text", "text": "끝"}]}},
+        {"type": "result", "result": "FLAG: DH{x}", "total_cost_usd": 0.03, "num_turns": 3, "duration_ms": 10,
+         "usage": {"input_tokens": 6, "cache_creation_input_tokens": 4200, "cache_read_input_tokens": 22000,
+                   "output_tokens": 300}},
+    ]
+    return "\n".join(json.dumps(e) for e in events)
+
+
+def test_steps_record_kinds_errors_and_cost_without_commands():
+    row = agent.parse(_steps_stream(), "p", "A", "sonnet", "DH{x}", 1.0, False, "", "w")
+    s = row["steps"]
+    assert [x["acts"] for x in s] == [["탐색", "파일 읽기"], ["실행"], ["답"]]
+    assert [any(x["errors"]) for x in s] == [False, True, False]
+    assert abs(sum(x["cost"] for x in s) - 0.03) < 1e-5
+    assert "solve.py" not in json.dumps(s, ensure_ascii=False)   # 명령 내용은 남기지 않는다
+
+
+def test_timeline_svg_draws_both_conditions(tmp_path):
+    from bench import timeline
+
+    a = agent.parse(_steps_stream(), "p", "A", "sonnet", "DH{x}", 1.0, False, "", "w")
+    b = agent.parse(_stream(["ctfkit start chall"], "FLAG: DH{x}", 0.01), "p", "B", "sonnet", "DH{x}", 1.0, False, "", "w")
+    assert b["steps"] == [] or b["steps"][0]["acts"] == ["ctfkit start"]
+    b["steps"] = [{"acts": ["ctfkit start"], "errors": [False], "cost": 0.008}, {"acts": ["답"], "errors": [False], "cost": 0.002}]
+    path = tmp_path / "r.jsonl"
+    path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in (a, b)), encoding="utf-8")
+    out = tmp_path / "t.svg"
+    assert timeline.main(["--problem", "p", "--results", str(path), "--out", str(out)]) == 0
+    svg = out.read_text(encoding="utf-8")
+    assert "ctfkit 없음: 3층계" in svg and "ctfkit 있음: 2층계" in svg and "오류 1번" in svg
+    assert "✕ 실행" in svg and "탐색+읽기" in svg
+    assert timeline.chip_text(["파일 읽기", "파일 읽기", "탐색", "실행"]) == "읽기×2+탐색…"

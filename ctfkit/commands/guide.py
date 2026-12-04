@@ -15,7 +15,9 @@ GUIDE = """\
 ctfkit -q CMD ...   stdout=답만. 입력: 인자 | -f FILE | stdin. 세부 옵션: CMD -h
 exit: 0 찾음 / 1 못 찾음 / 2 오류
 
-문제 시작         start FILE|DIR  # 작업 폴더 생성·압축 풀기(중첩 포함)·모든 파일 분석·노트·AGENTS.md
+문제 시작         start FILE|DIR  # 압축 풀기·모든 파일 분석·AGENTS.md
+서버 로컬 실행    serve PROG [--port N]
+닮은 예전 문제   similar SRC
 파일(종류 모름)   triage FILE  # 형식·플래그·숨은 파일·ZIP 내용·EXIF·보호 기법 (--json)
 인코딩된 글자     auto DATA  # 여러 겹 자동, 플래그만 출력
 인코딩 지정       codec decode|encode NAME DATA [-k KEY]  # 이름: codec list
@@ -33,9 +35,10 @@ ELF/PE            pwn checksec FILE | rev info FILE | rev disasm FILE | pwn rop 
 풀이 뼈대         template pwn FILE | template web URL | template remote SRC | template rsa -n N -e E -c C  # 생성만
 HTTP(허용 호스트) web send URL | web curl 'curl ...' | web fuzz URL -w WORDS | web oracle|padding-oracle|diff
 기록              workspace new|list|log|info NAME
-대회 설정         config show | config set flag REGEX | config add allow HOST  # .ctfkit.json
-외부 도구 확인    doctor  # triage·start 가 함께 쓰는 binwalk·exiftool·zsteg 등
+대회 설정         config show | config set flag REGEX | config add allow HOST
+외부 도구 확인    doctor
 화면              ui
+연습 문제         make rsa
 """
 
 

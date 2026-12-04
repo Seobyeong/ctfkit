@@ -20,7 +20,7 @@ import os
 import re
 import shutil
 
-from ctfkit import brief, external, settings, unpack
+from ctfkit import brief, deploy, external, settings, similar, unpack
 from ctfkit.commands import triage, workspace
 from ctfkit.console import is_quiet, log
 from ctfkit.registry import TransformError
@@ -576,7 +576,7 @@ def _checked_lines(entries) -> list[str]:
     return ["", "## ctfkit 이 이미 확인함 (플래그 없음. 같은 검사를 다시 하지 말 것)"] + out if out else []
 
 
-def _write_agents(ws: str, entries, flags, tips, ab: AgentBrief, evidence=None) -> str:
+def _write_agents(ws: str, entries, flags, tips, ab: AgentBrief, evidence=None, seen=(), server=()) -> str:
     """AGENTS.md: 에이전트가 처음 한 번 읽을 요약. 사실·제외·시도·후보만 짧게 적는다."""
     lines = ["# ctfkit 요약 (AI 에이전트용, ctfkit start 가 만듦)",
              "사람용 노트는 notes.md. 줄 번호는 모두 원본 기준."]
@@ -618,6 +618,8 @@ def _write_agents(ws: str, entries, flags, tips, ab: AgentBrief, evidence=None) 
         if entry.detail:
             summary += f". {entry.detail}"
         lines.append(f"- {entry.rel}: {summary}")
+    if server:
+        lines += ["", "## 서버 구성 (배포 파일에서 읽음)"] + [f"- {line}" for line in server]
     if ab.values:
         lines += ["", f"값은 {VALUES} 에 있다. 숫자를 스크립트에 옮겨 적지 말고 읽을 것: "
                       f"`V = json.load(open('{VALUES}'))` (뼈대: `ctfkit template rsa --values {VALUES}`)"]
@@ -642,6 +644,9 @@ def _write_agents(ws: str, entries, flags, tips, ab: AgentBrief, evidence=None) 
         lines += _checked_lines(entries)
     if candidates:
         lines += ["", "## 후보 (전제 조건이 코드에 보임)"] + candidates
+    if seen:
+        lines += ["", "## 예전에 본 닮은 문제 (소스 구조만 비교. 같은 약점이라는 뜻은 아님, 달라진 줄이 출제자가 바꾼 곳일 수 있음)"]
+        lines += _similar_lines(seen, "L")
     if tips:
         lines += ["", "## 다음 명령"] + [f"- `ctfkit {tip}`" for tip in tips]
     if not flags:
@@ -657,6 +662,67 @@ def _write_agents(ws: str, entries, flags, tips, ab: AgentBrief, evidence=None) 
     with open(os.path.join(ws, CLAUDE), "w", encoding="utf-8", newline="\n") as f:
         f.write(f"@{AGENTS}\n")
     return text
+
+
+# ---------------------------------------------------------------- 서버 구성 (배포 파일)
+
+MAX_DEPLOY_FILE = 64 * 1024
+
+
+def _deploy(ws: str, entries) -> tuple[list[str], str | None]:
+    """배포 파일(Dockerfile·compose·xinetd·실행 스크립트)에서 읽은 서버 구성 줄과, 로컬에서 띄우는 명령 (없으면 None)."""
+    files = {}
+    for entry in entries:
+        if deploy.DEPLOY_NAME.fullmatch(os.path.basename(entry.path)) and os.path.getsize(entry.path) <= MAX_DEPLOY_FILE:
+            files[entry.rel] = _read_text(entry.path)
+    if not files:
+        return [], None
+    info = deploy.parse_files(files)
+    if info.empty():
+        return [], None
+    lines = deploy.lines(info)
+    port = info.ports[0][0] if info.ports else None
+    program = info.program()
+    target = None
+    if program and not info.web:
+        # 배포 파일이 실행하는 프로그램과 같은 이름의 파일 (배포 파일 자신·소스는 빼고, 실행 파일·.py 를 먼저)
+        same = [e for e in entries if os.path.basename(e.path) == program and e.rel not in files]
+        target = next((e for e in same if not e.rel.endswith((".c", ".cpp"))), None)
+    if target:
+        cmd = f"serve {target.rel}" + (f" --port {port}" if port else "")
+        lines.append(f"로컬에서 띄우기: `ctfkit {cmd}` (127.0.0.1, 가짜 플래그, 주고받은 내용은 serve-log/ 에)")
+        return lines, cmd
+    if info.web:
+        lines.append("웹 서버로 보임: Docker 가 있으면 배포 파일 폴더에서 `docker compose up --build` (또는 docker build/run)"
+                     + (f", 접속 http://127.0.0.1:{port}" if port else ""))
+    return lines, None
+
+
+# ---------------------------------------------------------------- 이 문제 본 적 있음
+
+def _similar(ws: str, ab: AgentBrief, flags) -> list[tuple[str, list]]:
+    """소스마다 예전에 start 한 문제 중 구조가 닮은 것 [(설명, [(줄, 달라진 줄)])]. 그리고 이번 소스를 기록에 더한다."""
+    if not ab.sources or similar.history_path() is None:
+        return []
+    history = similar.load()
+    result = f"풂 ({flags[0][1]})" if flags else "못 찾음"
+    out = []
+    for entry, _, _, _ in ab.sources:
+        text = _read_text(entry.path)
+        fp = similar.fingerprint(text)
+        for score, row in similar.search(fp, history, skip=os.path.abspath(ws)):
+            changed = similar.changed_lines(text, row.get("path", "")) if row.get("path") else []
+            out.append((f"{entry.rel} ↔ " + similar.describe(score, row), changed))
+        similar.record(ws, entry.rel, fp, result, source=entry.path)
+    return out
+
+
+def _similar_lines(seen, rel_name: str = "") -> list[str]:
+    lines = []
+    for title, changed in seen:
+        lines.append(f"- {title}")
+        lines += [f"  - 달라진 줄 {rel_name}{n}: `{text}`" for n, text in changed]
+    return lines
 
 
 # ---------------------------------------------------------------- 출력과 노트
@@ -723,11 +789,15 @@ def _run(args):
     evidence = {}
     entries, flags, unpacked, missing = _walk(ws, copied, pattern, args.depth, not args.no_external, evidence)
     ab = _collect_brief(ws, entries, pattern, flags, evidence)
+    seen = _similar(ws, ab, flags)
+    server, serve_tip = _deploy(ws, entries)
     tips = [] if flags else _next_lines(entries)
+    if serve_tip and not flags:
+        tips.insert(0, serve_tip)
     if ab.values:
         tips = [tip.replace("template rsa -n N -e E -c C", f"template rsa --values {VALUES}") for tip in tips]
     notes = _write_notes(ws, args.target, entries, flags, tips, missing)
-    agents_text = _write_agents(ws, entries, flags, tips, ab, evidence)
+    agents_text = _write_agents(ws, entries, flags, tips, ab, evidence, seen, server)
     with open(os.path.join(ws, workspace._LOG), "a", encoding="utf-8") as f:
         f.write(f"[{workspace._now()}] ctfkit start {args.target}\n")
 
@@ -768,6 +838,12 @@ def _run(args):
         print(f"값: {', '.join(brief.describe_value(n, v) for n, v in ab.values.items())} → {VALUES}")
     for line in ab.tried:
         print(f"시도: {line}")
+    for line in server:
+        print(f"서버: {line}")
+    for title, changed in seen:
+        print(f"닮은 문제: {title}")
+        for n, text in changed:
+            print(f"  달라진 줄 L{n}: {text}")
     for tip in tips:
         print(f"다음: {tip}")
     if not found:

@@ -55,7 +55,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ctfkit import __version__, rsautil  # noqa: E402
-from bench.agent_logs import PARTS, coarse, cost_breakdown  # noqa: E402
+from bench.agent_logs import PARTS, coarse, cost_breakdown, steps  # noqa: E402
 
 RESULTS = ROOT / "bench" / "agent_results.jsonl"
 REPORT = ROOT / "bench" / "AGENT.md"
@@ -463,7 +463,7 @@ def _plain_venv(base: Path) -> Path:
 
 
 def _env(condition: str, base: Path) -> dict:
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", CTFKIT_CONFIG="none")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", CTFKIT_CONFIG="none", CTFKIT_HISTORY="none")
     if condition == "A":
         scripts = _plain_venv(base)
         # ctfkit 실행 파일이 있는 폴더를 PATH 에서 뺀다
@@ -569,6 +569,8 @@ def parse(stdout: str, problem, condition, model, flag, wall, timed_out, stderr,
     for name, usd in cost_breakdown(stdout).items():
         parts[coarse(name)] = parts.get(coarse(name), 0) + usd
     row["cost_parts"] = {name: round(usd, 6) for name, usd in parts.items()}
+    # 층계(왕복)마다 한 일의 종류·오류·비용 (bench/timeline.py 의 그림). 명령 내용 없이 종류만
+    row["steps"] = steps(stdout)
     return row
 
 

@@ -393,6 +393,7 @@ def main() -> int:
     ap.add_argument("--failures", action="store_true", help="못 푼 문제의 입력을 출력")
     args = ap.parse_args()
     os.environ["CTFKIT_CONFIG"] = "none"   # 대회 설정 파일이 있어도 같은 조건에서 잰다
+    os.environ["CTFKIT_HISTORY"] = "none"  # 예전 문제 기록도 쓰지 않는다
 
     rows = run(build_cases())
     negatives = run_negatives(build_negatives())

@@ -105,6 +105,63 @@ def cost_breakdown(stdout: str) -> dict:
     return {name: value * scale for name, value in parts.items()}
 
 
+# 층계(왕복)별 그림에 쓰는 짧은 이름. 명령 내용은 남기지 않으므로 평가용 기록에도 그대로 저장할 수 있다
+SHORT = {"ctfkit start": "ctfkit start", "ctfkit 다른 명령": "ctfkit", "AGENTS.md 읽기": "요약 읽기",
+         "환경 찾기 (python 위치 등)": "환경 찾기", "스크립트 작성": "스크립트 작성", "python 실행": "실행",
+         "파일 읽기 (cat/Read/head)": "파일 읽기", "탐색 (ls/file/xxd/strings 등)": "탐색", "기타": "기타"}
+ANSWER = "답"
+
+
+def steps(stdout: str) -> list[dict]:
+    """stream-json 출력 → 층계(왕복)마다 [{"acts": [짧은 이름], "errors": [bool], "cost": USD}].
+
+    한 층계의 비용은 그 왕복의 API 호출 값(입력 + 캐시 쓰기 + 캐시 읽기 + 출력, 위 단가 비율)이고, 합계를 실제 비용에 맞춘다.
+    도구를 부르지 않은 마지막 왕복은 "답". 결과가 없으면 빈 list.
+    """
+    order, usage, acts, final, errors = [], {}, {}, None, {}
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        kind = event.get("type")
+        if kind == "assistant":
+            message = event.get("message", {})
+            mid = message.get("id")
+            if mid not in usage:
+                order.append(mid)
+                usage[mid], acts[mid] = dict(message.get("usage", {})), []
+            else:   # 같은 메시지가 블록마다 나뉘어 온다. 출력 토큰은 가장 큰 값
+                usage[mid]["output_tokens"] = max(usage[mid].get("output_tokens", 0),
+                                                  message.get("usage", {}).get("output_tokens", 0))
+            for item in message.get("content", []):
+                if item.get("type") == "tool_use":
+                    data = item.get("input", {})
+                    command = data.get("command") or data.get("file_path") or data.get("pattern") or ""
+                    acts[mid].append((item.get("id"), SHORT.get(category(command, item.get("name")), "기타")))
+        elif kind == "user" and isinstance(event.get("message", {}).get("content"), list):
+            for item in event["message"]["content"]:
+                if item.get("type") == "tool_result":
+                    errors[item.get("tool_use_id")] = bool(item.get("is_error"))
+        elif kind == "result":
+            final = event
+    if not final or not order:
+        return []
+    out = []
+    for mid in order:
+        u = usage[mid]
+        units = (u.get("input_tokens", 0) * PRICE["input"] + u.get("cache_creation_input_tokens", 0) * PRICE["write"]
+                 + u.get("cache_read_input_tokens", 0) * PRICE["read"] + u.get("output_tokens", 0) * PRICE["output"])
+        names = [name for _, name in acts[mid]] or [ANSWER]
+        out.append({"acts": names, "errors": [errors.get(tid, False) for tid, _ in acts[mid]] or [False],
+                    "cost": units})
+    total = sum(s["cost"] for s in out)
+    scale = (final.get("total_cost_usd") or 0) / total if total else 0
+    for s in out:
+        s["cost"] = round(s["cost"] * scale, 6)
+    return out
+
+
 def category(command: str, tool: str) -> str:
     return next((name for name, test in CATEGORIES if test(command, tool)), "기타")
 

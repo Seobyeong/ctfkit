@@ -23,6 +23,7 @@ def _no_contest_settings(monkeypatch):
     from ctfkit import settings
 
     monkeypatch.setenv("CTFKIT_CONFIG", "none")
+    monkeypatch.setenv("CTFKIT_HISTORY", "none")   # 예전 문제 기록(~/.ctfkit)도 쓰지 않는다. test_similar 는 임시 파일을 쓴다
     settings.reset()
     yield
     settings.reset()
