@@ -125,3 +125,15 @@ def test_replay_hides_home_folder_and_account_name(monkeypatch):
     text = r"C:\Users\alice\work /c/Users/alice/x /mnt/c/Users/Alice/y drwxr-xr-x 1 alice 197609 alicea"
     out = replay.hide_home(text)
     assert "alice " not in out and out.count("~") == 3 and "1 user 197609" in out and "alicea" in out
+
+
+def test_replay_page_has_overview_icons_and_player(tmp_path):
+    """요약 흐름도(세 칸 그림 + 오간 횟수), 화살표 아이콘, 재생 버튼."""
+    t0 = 1_800_000_000.0
+    _stream(tmp_path / "stream.jsonl", t0, [("python solve.py", "DH{abc}", 0, 5)])
+    rows = [{"t": t0 + 1, "conn": 1, "ev": "send", "b64": "R0VUIC9mbGFnIEhUVFAvMS4xDQoNCg=="},
+            {"t": t0 + 2, "conn": 1, "ev": "recv", "b64": "SFRUUC8xLjEgMjAwIE9LDQoNCkRIe2FiY30="}]
+    (tmp_path / "wire.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    page = replay.render(replay.build(str(tmp_path / "stream.jsonl"), [str(tmp_path / "wire.jsonl")]))
+    assert 'class="overview"' in page and "요청 1" in page and "응답 1" in page and "명령 1" in page
+    assert page.count('class="ic"') >= 5 and "id='play'" in page and "class=\"dot\"" in page

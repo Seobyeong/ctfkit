@@ -344,6 +344,10 @@ $ cat serve-log/210357-1.txt       # 접속 하나에서 오간 내용 (>>> 보�
 > 스크립트를 써서 두 번째 접속에서 30문제를 주고받아 플래그를 받았습니다. 가운데 55개는 접혀 있고, 줄을 누르면 원문과 hex 가 펼쳐집니다.
 > 직접 열어 보기: [조건 A](docs/replay-nc-quiz-A.html) · [조건 B](docs/replay-nc-quiz-B.html) (내려받아 브라우저로)
 
+맨 위 그림은 **세 칸 사이에 무엇이 몇 번, 얼마나 오갔는지**를 한눈에 보여 줍니다(화살표 굵기 = 오간 양, 깃발 = 플래그가 나온 곳).
+아래 화살표에는 종류 아이콘(명령·파일·HTTP 요청·보낸 줄·받은 응답·결과·오류·플래그)이 붙고, **▶ 재생** 을 누르면 단계가 차례로
+나타나며 점이 화살표를 따라 움직입니다. 그림은 모두 HTML 안에 직접 그린 SVG 라 인터넷 연결 없이 열립니다.
+
 ```bash
 ctfkit relay ctf.example.com:1337 --port 31338     # 원격 서버 앞의 기록 중계기: 주소만 127.0.0.1:31338 로 바꿔 접속
 ctfkit serve chall                                 # 로컬 서버는 serve-log/wire.jsonl 에 같은 기록이 남음
@@ -884,7 +888,7 @@ class Atbash(Transform):
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 테스트 1079개
+pytest                                   # 테스트 1080개
 pytest --cov=ctfkit --cov-report=term    # 커버리지 (CI 기준 70% 이상)
 python bench/solve.py --write            # 해결률을 다시 재서 bench/SOLVE.md 갱신
 python bench/run.py --write              # 토큰·시간을 다시 재서 bench/RESULTS.md 갱신
