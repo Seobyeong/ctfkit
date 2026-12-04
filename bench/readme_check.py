@@ -1,4 +1,4 @@
-"""README 의 예시 명령이 설치된 ctfkit 에서 그대로 동작하는지 확인한다 (v1.0 설치 검증).
+"""README·docs/EXAMPLES.md 의 예시 명령이 설치된 ctfkit 에서 그대로 동작하는지 확인한다 (v1.0 설치 검증).
 
     python bench/readme_check.py                      # PATH 의 ctfkit
     python bench/readme_check.py --ctfkit venv/bin/ctfkit
