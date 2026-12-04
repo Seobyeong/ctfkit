@@ -15,6 +15,7 @@ import argparse
 import io
 import os
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -92,15 +93,19 @@ def make_chall(folder: Path) -> Path:
 
 # ---------------------------------------------------------------- 실행
 
-STEPS = [  # (화면에 보일 명령, 실제 인자)
-    ("ctfkit start chall.zip", ["start", "chall.zip"]),
-    ('ctfkit auto "NjY2YzYxNjc3YjY4Njk3ZA=="', ["auto", "NjY2YzYxNjc3YjY4Njk3ZA=="]),
+STEPS = [  # (화면에 보일 명령, 실제 인자). docs/DEMO.md 의 장면 순서
+    ("ctfkit start chall.zip", ["start", "chall.zip"]),                # 받자마자 플래그
+    ("ctfkit start rsa_hard.zip", ["start", "rsa_hard.zip"]),          # 못 풀 때: 안 되는 공격을 근거와 함께 지움
+    ("ctfkit make rsa --seed 7", ["make", "rsa", "--seed", "7"]),      # 도구가 문제를 낸다 (약점 숨김)
+    ("ctfkit start practice-random-7", ["start", "practice-random-7"]),  # 같은 도구로 풀고, 연습 기록과 이어짐
 ]
 
 
 def run_steps(cwd: Path, ctfkit: str) -> list[tuple[str, str]]:
     """명령을 실제로 실행한다. 출력에서 바꾸는 것은 임시 폴더 경로(→ ~/ctf) 하나뿐."""
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", NO_COLOR="1", CTFKIT_CONFIG="none", CTFKIT_HISTORY="none")
+    # '본 적 있는 문제' 기록은 이 임시 폴더 안에만 둔다 (make 가 남긴 연습 기록을 start 가 찾는 장면)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", NO_COLOR="1", CTFKIT_CONFIG="none",
+               CTFKIT_HISTORY=str(cwd / ".history.jsonl"))
     for k in ("CLAUDECODE", "AI_AGENT", "CTFKIT_AGENT"):  # 사람용 출력으로
         env.pop(k, None)
     shots = []
@@ -120,7 +125,8 @@ BG = (30, 31, 36)
 FG = (220, 220, 220)
 HL = (240, 190, 90)      # [+] 줄
 DIM = (140, 140, 150)    # 프롬프트
-W, H = 1000, 560
+EX = (120, 180, 240)     # 제외·닮은 문제·약점 줄 (이 데모가 보여 주려는 것)
+W, H = 1200, 600
 PAD, LINE = 14, 21
 
 
@@ -150,6 +156,8 @@ def _color(line: str):
     s = line.lstrip()
     if s.startswith(("[+]", "flag{", "플래그:")):
         return HL
+    if s.startswith(("제외(", "닮은 문제:", "약점:")):
+        return EX
     return FG
 
 
@@ -199,6 +207,7 @@ def main() -> int:
     a = ap.parse_args()
     with tempfile.TemporaryDirectory(prefix="ctfkit-demo-") as tmp:
         make_chall(Path(tmp))
+        shutil.copy(ROOT / "examples" / "rsa_hard.zip", Path(tmp) / "rsa_hard.zip")
         shots = run_steps(Path(tmp), a.ctfkit)
     for cmd, out in shots:
         print("$ " + cmd)
