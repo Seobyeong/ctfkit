@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>nc-quiz · 조건 A (ctfkit 없이)</title><style>
+:root{--bg:#fbfbfa;--fg:#1d1d1f;--mut:#6b6b70;--line:#d8d8dc;--card:#ffffff;--agent:#257de0;--local:#6b6b70;
+--server:#e0621a;--flag:#b7791f;--flagbg:#fff6e0;--err:#c43c3c;--code:#f2f2f0}
+@media (prefers-color-scheme:dark){:root{--bg:#16171a;--fg:#e8e8ea;--mut:#9a9aa2;--line:#34353a;--card:#1f2024;
+--agent:#5aa2f0;--local:#a0a0a8;--server:#f2894a;--flag:#f0c060;--flagbg:#3a3020;--err:#f07070;--code:#26272b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif}
+header{padding:20px 28px 8px}h1{font-size:18px;margin:0 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.chip{background:var(--card);border:1px solid var(--line);
+border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut)}.chip b{color:var(--fg)}
+.legend{font-size:12px;color:var(--mut);margin:4px 0 0}.legend span{margin-right:14px}
+.lanes{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);
+border-bottom:1px solid var(--line);padding:8px 28px}.lanes div{text-align:center;font-weight:600}
+.lanes .a{color:var(--agent)}.lanes .l{color:var(--local)}.lanes .s{color:var(--server)}
+main{position:relative;padding:8px 28px 60px}
+.life{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--line)}
+.row{position:relative;margin:2px 0}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+.arrow{position:relative;height:34px}
+.arrow .ln{position:absolute;top:22px;height:0;border-top:2px solid currentColor}
+.arrow .ln.g{border-top-style:dashed}
+.arrow .hd{position:absolute;top:17px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.arrow .hd.r{border-left:9px solid currentColor}.arrow .hd.l{border-right:9px solid currentColor}
+.arrow .tx{position:absolute;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px/18px ui-monospace,Consolas,monospace;
+color:var(--fg);text-align:center;padding:0 4px}
+.arrow .no{color:var(--mut);margin-right:6px}
+.c-agent{color:var(--agent)}.c-local{color:var(--local)}.c-server{color:var(--server)}.c-err{color:var(--err)}
+.note{margin:4px 0;font-size:12px;color:var(--mut);width:31%;margin-left:1%;border-left:3px solid var(--agent);padding:2px 8px;
+background:var(--card)}
+.note.say{color:var(--fg);white-space:pre-wrap;width:60%}
+.panel{margin:4px 3% 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.panel h4{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:600}
+pre{margin:0 0 8px;background:var(--code);padding:8px;border-radius:6px;overflow:auto;max-height:340px;
+font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.flag .tx{background:var(--flagbg);border-radius:4px;font-weight:700}.star{color:var(--flag)}
+.fold{margin:2px 0 2px 34%;width:32%;text-align:center;font-size:12px;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:2px}
+.ts{position:absolute;left:-26px;top:0;font-size:10px;color:var(--mut);width:24px;text-align:right}
+.guess{font-size:11px;color:var(--mut)}
+</style></head><body><header><h1>nc-quiz · 조건 A (ctfkit 없이)</h1><div class='chips'><span class='chip'>걸린 시간 <b>15초</b></span><span class='chip'>도구 호출 <b>4</b></span><span class='chip'>서버 접속 <b>2</b></span><span class='chip'>보낸 요청 <b>30</b></span><span class='chip'>★ 플래그가 처음 보인 때 <b>13초</b></span></div><div class='legend'><span>줄을 누르면 실제 내용(명령·바이트·hex)이 펼쳐집니다</span><span>왼쪽 숫자: 시작부터 지난 초</span><span class='star'>★ 플래그 형식이 보인 곳</span></div></header><div class='lanes'><div class='a'>에이전트 (생각·결정)</div><div class='l'>로컬 (셸·파일)</div><div class='s'>서버</div></div><main><div class="life" style="left:calc(28px + (100% - 56px) * 0.16666666666666666)"></div><div class="life" style="left:calc(28px + (100% - 56px) * 0.5)"></div><div class="life" style="left:calc(28px + (100% - 56px) * 0.8333333333333334)"></div><details class="row"><summary><div class="arrow c-agent"><span class="ts">0s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no">1.</span>ls -laR chall; file chall/* 2&gt;/dev/null</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd r" style="left:49.3%"></div></div></summary><div class="panel"><h4>Bash 입력</h4><pre>ls -laR chall; file chall/* 2&gt;/dev/null</pre></div></details><details class="row"><summary><div class="arrow c-local"><span class="ts">1s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no"></span>chall: …</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd l" style="left:16.666666666666664%"></div></div></summary><div class="panel"><h4>결과</h4><pre>chall:
+total 1
+drwxr-xr-x 1 user 197609  0 Dec  4 23:03 .
+drwxr-xr-x 1 user 197609  0 Dec  4 23:03 ..
+-rw-r--r-- 1 user 197609 80 Dec  4 23:03 README.txt
+chall/README.txt: Unicode text, UTF-8 text, with CRLF line terminators</pre></div></details><div class="note">생각 1초</div><details class="row"><summary><div class="arrow c-agent"><span class="ts">2s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no">2.</span>cat chall/README.txt</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd r" style="left:49.3%"></div></div></summary><div class="panel"><h4>Bash 입력</h4><pre>cat chall/README.txt</pre></div></details><details class="row"><summary><div class="arrow c-local"><span class="ts">2s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no"></span>이 문제는 원격 서버에 접속해서 푼다. 접속: nc 127.0.0.1 53704</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd l" style="left:16.666666666666664%"></div></div></summary><div class="panel"><h4>결과</h4><pre>이 문제는 원격 서버에 접속해서 푼다. 접속: nc 127.0.0.1 53704</pre></div></details><details class="row"><summary><div class="arrow c-agent"><span class="ts">4s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no">3.</span>python -I -c &quot; …</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd r" style="left:49.3%"></div></div></summary><div class="panel"><h4>Bash 입력</h4><pre>python -I -c &quot;
+import socket
+s=socket.create_connection((&#x27;127.0.0.1&#x27;,53704),timeout=5)
+try:
+    while True:
+        d=s.recv(4096)
+        if not d: break
+        print(d.decode(errors=&#x27;replace&#x27;),end=&#x27;&#x27;)
+except Exception as e: print(&#x27;\n[&#x27;,e,&#x27;]&#x27;)
+&quot;</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">5s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">3.1</span>[접속 1] solve 30 sums in a row. answer each line. …</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>solve 30 sums in a row. answer each line.
+[1/30] 65395 + 923864 = ?
+</pre><h4>바이트 (70)</h4><pre>00000000  73 6f 6c 76 65 20 33 30 20 73 75 6d 73 20 69 6e  solve 30 sums in
+00000010  20 61 20 72 6f 77 2e 20 61 6e 73 77 65 72 20 65   a row. answer e
+00000020  61 63 68 20 6c 69 6e 65 2e 0d 0a 5b 31 2f 33 30  ach line...[1/30
+00000030  5d 20 36 35 33 39 35 20 2b 20 39 32 33 38 36 34  ] 65395 + 923864
+00000040  20 3d 20 3f 0d 0a                                 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">10s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">3.2</span>[접속 1] wrong</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>wrong
+</pre><h4>바이트 (7)</h4><pre>00000000  77 72 6f 6e 67 0d 0a                             wrong..</pre></div></details><details class="row"><summary><div class="arrow c-local"><span class="ts">10s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no"></span>solve 30 sums in a row. answer each line. …</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd l" style="left:16.666666666666664%"></div></div></summary><div class="panel"><h4>결과</h4><pre>solve 30 sums in a row. answer each line.
+[1/30] 65395 + 923864 = ?
+
+[ timed out ]</pre></div></details><div class="note">생각 3초</div><details class="row"><summary><div class="arrow c-agent"><span class="ts">13s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="no">4.</span>cat &gt; solve.py &lt;&lt;&#x27;EOF&#x27; …</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd r" style="left:49.3%"></div></div></summary><div class="panel"><h4>Bash 입력</h4><pre>cat &gt; solve.py &lt;&lt;&#x27;EOF&#x27;
+import socket,re
+s=socket.create_connection((&#x27;127.0.0.1&#x27;,53704),timeout=10)
+f=s.makefile(&#x27;rb&#x27;)
+buf=&#x27;&#x27;
+try:
+    while True:
+        d=s.recv(4096)
+        if not d: break
+        t=d.decode(errors=&#x27;replace&#x27;); print(t,end=&#x27;&#x27;,flush=True); buf+=t
+        while True:
+            m=re.search(r&#x27;\[\d+/\d+\]\s*([-\d+*/ ()%]+?)\s*=\s*\?&#x27;,buf)
+            if not m: break
+            e=m.group(1)
+            if not re.fullmatch(r&#x27;[\d+\-* ()]{1,100}&#x27;,e) or &#x27;**&#x27; in e: raise SystemExit(&#x27;odd expr &#x27;+e)
+            a=eval(e,{&#x27;__builtins__&#x27;:{}}); s.sendall(f&#x27;{a}\n&#x27;.encode()); print(&#x27;-&gt;&#x27;,a); buf=buf[m.end():]
+except socket.timeout: print(&#x27;[timeout]&#x27;)
+EOF
+python -I solve.py</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.1</span>[접속 2] solve 30 sums in a row. answer each line. …</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>solve 30 sums in a row. answer each line.
+[1/30] 726144 + 310897 = ?
+</pre><h4>바이트 (71)</h4><pre>00000000  73 6f 6c 76 65 20 33 30 20 73 75 6d 73 20 69 6e  solve 30 sums in
+00000010  20 61 20 72 6f 77 2e 20 61 6e 73 77 65 72 20 65   a row. answer e
+00000020  61 63 68 20 6c 69 6e 65 2e 0d 0a 5b 31 2f 33 30  ach line...[1/30
+00000030  5d 20 37 32 36 31 34 34 20 2b 20 33 31 30 38 39  ] 726144 + 31089
+00000040  37 20 3d 20 3f 0d 0a                             7 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.2</span>[접속 2] 1037041</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1037041
+</pre><h4>바이트 (8)</h4><pre>00000000  31 30 33 37 30 34 31 0a                          1037041.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.3</span>[접속 2] [2/30] 120820 + 16826 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[2/30] 120820 + 16826 = ?
+</pre><h4>바이트 (27)</h4><pre>00000000  5b 32 2f 33 30 5d 20 31 32 30 38 32 30 20 2b 20  [2/30] 120820 + 
+00000010  31 36 38 32 36 20 3d 20 3f 0d 0a                 16826 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.4</span>[접속 2] 137646</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>137646
+</pre><h4>바이트 (7)</h4><pre>00000000  31 33 37 36 34 36 0a                             137646.</pre></div></details><details class="row"><summary><div class="fold">… 같은 흐름 55개 (요청 27번) 펼치기</div></summary><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.5</span>[접속 2] [3/30] 524831 + 614281 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[3/30] 524831 + 614281 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 33 2f 33 30 5d 20 35 32 34 38 33 31 20 2b 20  [3/30] 524831 + 
+00000010  36 31 34 32 38 31 20 3d 20 3f 0d 0a              614281 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.6</span>[접속 2] 1139112</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1139112
+</pre><h4>바이트 (8)</h4><pre>00000000  31 31 33 39 31 31 32 0a                          1139112.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.7</span>[접속 2] [4/30] 8220 + 934291 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[4/30] 8220 + 934291 = ?
+</pre><h4>바이트 (26)</h4><pre>00000000  5b 34 2f 33 30 5d 20 38 32 32 30 20 2b 20 39 33  [4/30] 8220 + 93
+00000010  34 32 39 31 20 3d 20 3f 0d 0a                    4291 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.8</span>[접속 2] 942511</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>942511
+</pre><h4>바이트 (7)</h4><pre>00000000  39 34 32 35 31 31 0a                             942511.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.9</span>[접속 2] [5/30] 550324 + 912503 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[5/30] 550324 + 912503 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 35 2f 33 30 5d 20 35 35 30 33 32 34 20 2b 20  [5/30] 550324 + 
+00000010  39 31 32 35 30 33 20 3d 20 3f 0d 0a              912503 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.10</span>[접속 2] 1462827</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1462827
+</pre><h4>바이트 (8)</h4><pre>00000000  31 34 36 32 38 32 37 0a                          1462827.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.11</span>[접속 2] [6/30] 901331 + 943508 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[6/30] 901331 + 943508 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 36 2f 33 30 5d 20 39 30 31 33 33 31 20 2b 20  [6/30] 901331 + 
+00000010  39 34 33 35 30 38 20 3d 20 3f 0d 0a              943508 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.12</span>[접속 2] 1844839</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1844839
+</pre><h4>바이트 (8)</h4><pre>00000000  31 38 34 34 38 33 39 0a                          1844839.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.13</span>[접속 2] [7/30] 191755 + 975884 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[7/30] 191755 + 975884 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 37 2f 33 30 5d 20 31 39 31 37 35 35 20 2b 20  [7/30] 191755 + 
+00000010  39 37 35 38 38 34 20 3d 20 3f 0d 0a              975884 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.14</span>[접속 2] 1167639</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1167639
+</pre><h4>바이트 (8)</h4><pre>00000000  31 31 36 37 36 33 39 0a                          1167639.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.15</span>[접속 2] [8/30] 434057 + 56212 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[8/30] 434057 + 56212 = ?
+</pre><h4>바이트 (27)</h4><pre>00000000  5b 38 2f 33 30 5d 20 34 33 34 30 35 37 20 2b 20  [8/30] 434057 + 
+00000010  35 36 32 31 32 20 3d 20 3f 0d 0a                 56212 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.16</span>[접속 2] 490269</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>490269
+</pre><h4>바이트 (7)</h4><pre>00000000  34 39 30 32 36 39 0a                             490269.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.17</span>[접속 2] [9/30] 338389 + 537003 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[9/30] 338389 + 537003 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 39 2f 33 30 5d 20 33 33 38 33 38 39 20 2b 20  [9/30] 338389 + 
+00000010  35 33 37 30 30 33 20 3d 20 3f 0d 0a              537003 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.18</span>[접속 2] 875392</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>875392
+</pre><h4>바이트 (7)</h4><pre>00000000  38 37 35 33 39 32 0a                             875392.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.19</span>[접속 2] [10/30] 139981 + 569699 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[10/30] 139981 + 569699 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 31 30 2f 33 30 5d 20 31 33 39 39 38 31 20 2b  [10/30] 139981 +
+00000010  20 35 36 39 36 39 39 20 3d 20 3f 0d 0a            569699 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.20</span>[접속 2] 709680</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>709680
+</pre><h4>바이트 (7)</h4><pre>00000000  37 30 39 36 38 30 0a                             709680.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.21</span>[접속 2] [11/30] 484030 + 441182 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[11/30] 484030 + 441182 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 31 31 2f 33 30 5d 20 34 38 34 30 33 30 20 2b  [11/30] 484030 +
+00000010  20 34 34 31 31 38 32 20 3d 20 3f 0d 0a            441182 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.22</span>[접속 2] 925212</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>925212
+</pre><h4>바이트 (7)</h4><pre>00000000  39 32 35 32 31 32 0a                             925212.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.23</span>[접속 2] [12/30] 111285 + 5838 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[12/30] 111285 + 5838 = ?
+</pre><h4>바이트 (27)</h4><pre>00000000  5b 31 32 2f 33 30 5d 20 31 31 31 32 38 35 20 2b  [12/30] 111285 +
+00000010  20 35 38 33 38 20 3d 20 3f 0d 0a                  5838 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.24</span>[접속 2] 117123</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>117123
+</pre><h4>바이트 (7)</h4><pre>00000000  31 31 37 31 32 33 0a                             117123.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.25</span>[접속 2] [13/30] 271380 + 7278 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[13/30] 271380 + 7278 = ?
+</pre><h4>바이트 (27)</h4><pre>00000000  5b 31 33 2f 33 30 5d 20 32 37 31 33 38 30 20 2b  [13/30] 271380 +
+00000010  20 37 32 37 38 20 3d 20 3f 0d 0a                  7278 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.26</span>[접속 2] 278658</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>278658
+</pre><h4>바이트 (7)</h4><pre>00000000  32 37 38 36 35 38 0a                             278658.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.27</span>[접속 2] [14/30] 852774 + 6220 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[14/30] 852774 + 6220 = ?
+</pre><h4>바이트 (27)</h4><pre>00000000  5b 31 34 2f 33 30 5d 20 38 35 32 37 37 34 20 2b  [14/30] 852774 +
+00000010  20 36 32 32 30 20 3d 20 3f 0d 0a                  6220 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.28</span>[접속 2] 858994</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>858994
+</pre><h4>바이트 (7)</h4><pre>00000000  38 35 38 39 39 34 0a                             858994.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.29</span>[접속 2] [15/30] 100365 + 65550 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[15/30] 100365 + 65550 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 31 35 2f 33 30 5d 20 31 30 30 33 36 35 20 2b  [15/30] 100365 +
+00000010  20 36 35 35 35 30 20 3d 20 3f 0d 0a               65550 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.30</span>[접속 2] 165915</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>165915
+</pre><h4>바이트 (7)</h4><pre>00000000  31 36 35 39 31 35 0a                             165915.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.31</span>[접속 2] [16/30] 16461 + 626901 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[16/30] 16461 + 626901 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 31 36 2f 33 30 5d 20 31 36 34 36 31 20 2b 20  [16/30] 16461 + 
+00000010  36 32 36 39 30 31 20 3d 20 3f 0d 0a              626901 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.32</span>[접속 2] 643362</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>643362
+</pre><h4>바이트 (7)</h4><pre>00000000  36 34 33 33 36 32 0a                             643362.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.33</span>[접속 2] [17/30] 345021 + 403921 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[17/30] 345021 + 403921 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 31 37 2f 33 30 5d 20 33 34 35 30 32 31 20 2b  [17/30] 345021 +
+00000010  20 34 30 33 39 32 31 20 3d 20 3f 0d 0a            403921 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.34</span>[접속 2] 748942</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>748942
+</pre><h4>바이트 (7)</h4><pre>00000000  37 34 38 39 34 32 0a                             748942.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.35</span>[접속 2] [18/30] 461571 + 951142 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[18/30] 461571 + 951142 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 31 38 2f 33 30 5d 20 34 36 31 35 37 31 20 2b  [18/30] 461571 +
+00000010  20 39 35 31 31 34 32 20 3d 20 3f 0d 0a            951142 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.36</span>[접속 2] 1412713</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1412713
+</pre><h4>바이트 (8)</h4><pre>00000000  31 34 31 32 37 31 33 0a                          1412713.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.37</span>[접속 2] [19/30] 166359 + 507719 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[19/30] 166359 + 507719 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 31 39 2f 33 30 5d 20 31 36 36 33 35 39 20 2b  [19/30] 166359 +
+00000010  20 35 30 37 37 31 39 20 3d 20 3f 0d 0a            507719 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.38</span>[접속 2] 674078</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>674078
+</pre><h4>바이트 (7)</h4><pre>00000000  36 37 34 30 37 38 0a                             674078.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.39</span>[접속 2] [20/30] 131110 + 973374 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[20/30] 131110 + 973374 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 30 2f 33 30 5d 20 31 33 31 31 31 30 20 2b  [20/30] 131110 +
+00000010  20 39 37 33 33 37 34 20 3d 20 3f 0d 0a            973374 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.40</span>[접속 2] 1104484</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1104484
+</pre><h4>바이트 (8)</h4><pre>00000000  31 31 30 34 34 38 34 0a                          1104484.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.41</span>[접속 2] [21/30] 939172 + 30755 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[21/30] 939172 + 30755 = ?
+</pre><h4>바이트 (28)</h4><pre>00000000  5b 32 31 2f 33 30 5d 20 39 33 39 31 37 32 20 2b  [21/30] 939172 +
+00000010  20 33 30 37 35 35 20 3d 20 3f 0d 0a               30755 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.42</span>[접속 2] 969927</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>969927
+</pre><h4>바이트 (7)</h4><pre>00000000  39 36 39 39 32 37 0a                             969927.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.43</span>[접속 2] [22/30] 248699 + 865662 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[22/30] 248699 + 865662 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 32 2f 33 30 5d 20 32 34 38 36 39 39 20 2b  [22/30] 248699 +
+00000010  20 38 36 35 36 36 32 20 3d 20 3f 0d 0a            865662 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.44</span>[접속 2] 1114361</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1114361
+</pre><h4>바이트 (8)</h4><pre>00000000  31 31 31 34 33 36 31 0a                          1114361.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.45</span>[접속 2] [23/30] 192526 + 496000 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[23/30] 192526 + 496000 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 33 2f 33 30 5d 20 31 39 32 35 32 36 20 2b  [23/30] 192526 +
+00000010  20 34 39 36 30 30 30 20 3d 20 3f 0d 0a            496000 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.46</span>[접속 2] 688526</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>688526
+</pre><h4>바이트 (7)</h4><pre>00000000  36 38 38 35 32 36 0a                             688526.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.47</span>[접속 2] [24/30] 930474 + 582257 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[24/30] 930474 + 582257 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 34 2f 33 30 5d 20 39 33 30 34 37 34 20 2b  [24/30] 930474 +
+00000010  20 35 38 32 32 35 37 20 3d 20 3f 0d 0a            582257 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.48</span>[접속 2] 1512731</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1512731
+</pre><h4>바이트 (8)</h4><pre>00000000  31 35 31 32 37 33 31 0a                          1512731.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.49</span>[접속 2] [25/30] 482019 + 371722 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[25/30] 482019 + 371722 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 35 2f 33 30 5d 20 34 38 32 30 31 39 20 2b  [25/30] 482019 +
+00000010  20 33 37 31 37 32 32 20 3d 20 3f 0d 0a            371722 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.50</span>[접속 2] 853741</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>853741
+</pre><h4>바이트 (7)</h4><pre>00000000  38 35 33 37 34 31 0a                             853741.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.51</span>[접속 2] [26/30] 817963 + 360392 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[26/30] 817963 + 360392 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 36 2f 33 30 5d 20 38 31 37 39 36 33 20 2b  [26/30] 817963 +
+00000010  20 33 36 30 33 39 32 20 3d 20 3f 0d 0a            360392 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.52</span>[접속 2] 1178355</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1178355
+</pre><h4>바이트 (8)</h4><pre>00000000  31 31 37 38 33 35 35 0a                          1178355.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.53</span>[접속 2] [27/30] 885352 + 781651 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[27/30] 885352 + 781651 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 37 2f 33 30 5d 20 38 38 35 33 35 32 20 2b  [27/30] 885352 +
+00000010  20 37 38 31 36 35 31 20 3d 20 3f 0d 0a            781651 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.54</span>[접속 2] 1667003</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>1667003
+</pre><h4>바이트 (8)</h4><pre>00000000  31 36 36 37 30 30 33 0a                          1667003.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.55</span>[접속 2] [28/30] 495818 + 183309 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[28/30] 495818 + 183309 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 38 2f 33 30 5d 20 34 39 35 38 31 38 20 2b  [28/30] 495818 +
+00000010  20 31 38 33 33 30 39 20 3d 20 3f 0d 0a            183309 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.56</span>[접속 2] 679127</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>679127
+</pre><h4>바이트 (7)</h4><pre>00000000  36 37 39 31 32 37 0a                             679127.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.57</span>[접속 2] [29/30] 166055 + 434137 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[29/30] 166055 + 434137 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 32 39 2f 33 30 5d 20 31 36 36 30 35 35 20 2b  [29/30] 166055 +
+00000010  20 34 33 34 31 33 37 20 3d 20 3f 0d 0a            434137 = ?..</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.58</span>[접속 2] 600192</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>600192
+</pre><h4>바이트 (7)</h4><pre>00000000  36 30 30 31 39 32 0a                             600192.</pre></div></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.59</span>[접속 2] [30/30] 501636 + 330762 = ?</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>[30/30] 501636 + 330762 = ?
+</pre><h4>바이트 (29)</h4><pre>00000000  5b 33 30 2f 33 30 5d 20 35 30 31 36 33 36 20 2b  [30/30] 501636 +
+00000010  20 33 33 30 37 36 32 20 3d 20 3f 0d 0a            330762 = ?..</pre></div></details></details><details class="row"><summary><div class="arrow c-server"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="no">4.60</span>[접속 2] 832398</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd r" style="left:82.63333333333334%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>832398
+</pre><h4>바이트 (7)</h4><pre>00000000  38 33 32 33 39 38 0a                             832398.</pre></div></details><details class="row"><summary><div class="arrow c-server flag"><span class="ts">13s</span><div class="tx" style="left:50.0%;width:33.33333333333334%"><span class="star">★ </span><span class="no">4.61</span>[접속 2] DH{quiz_51c91e7ea419}</div><div class="ln" style="left:50.0%;width:33.33333333333334%"></div><div class="hd l" style="left:50.0%"></div></div></summary><div class="panel"><h4>내용 (글자)</h4><pre>DH{quiz_51c91e7ea419}
+</pre><h4>바이트 (23)</h4><pre>00000000  44 48 7b 71 75 69 7a 5f 35 31 63 39 31 65 37 65  DH{quiz_51c91e7e
+00000010  61 34 31 39 7d 0d 0a                             a419}..</pre></div></details><details class="row"><summary><div class="arrow c-local flag"><span class="ts">13s</span><div class="tx" style="left:16.666666666666664%;width:33.333333333333336%"><span class="star">★ </span><span class="no"></span>DH{quiz_51c91e7ea419}</div><div class="ln" style="left:16.666666666666664%;width:33.333333333333336%"></div><div class="hd l" style="left:16.666666666666664%"></div></div></summary><div class="panel"><h4>결과</h4><pre>solve 30 sums in a row. answer each line.
+[1/30] 726144 + 310897 = ?
+-&gt; 1037041
+[2/30] 120820 + 16826 = ?-&gt; 137646
+
+[3/30] 524831 + 614281 = ?-&gt; 1139112
+
+[4/30] 8220 + 934291 = ?-&gt; 942511
+
+[5/30] 550324 + 912503 = ?-&gt; 1462827
+
+[6/30] 901331 + 943508 = ?-&gt; 1844839
+
+[7/30] 191755 + 975884 = ?-&gt; 1167639
+
+[8/30] 434057 + 56212 = ?-&gt; 490269
+
+[9/30] 338389 + 537003 = ?-&gt; 875392
+
+[10/30] 139981 + 569699 = ?-&gt; 709680
+
+[11/30] 484030 + 441182 = ?-&gt; 925212
+
+[12/30] 111285 + 5838 = ?
+-&gt; 117123
+[13/30] 271380 + 7278 = ?-&gt; 278658
+
+[14/30] 852774 + 6220 = ?-&gt; 858994
+
+[15/30] 100365 + 65550 = ?-&gt; 165915
+
+[16/30] 16461 + 626901 = ?-&gt; 643362
+
+[17/30] 345021 + 403921 = ?-&gt; 748942
+
+[18/30] 461571 + 951142 = ?-&gt; 1412713
+
+[19/30] 166359 + 507719 = ?-&gt; 674078
+
+[20/30] 131110 + 973374 = ?-&gt; 1104484
+
+[21/30] 939172 + 30755 = ?-&gt; 969927
+
+[22/30] 248699 + 865662 = ?-&gt; 1114361
+
+[23/30] 192526 + 496000 = ?-&gt; 688526
+
+[24/30] 930474 + 582257 = ?-&gt; 1512731
+
+[25/30] 482019 + 371722 = ?-&gt; 853741
+
+[26/30] 817963 + 360392 = ?-&gt; 1178355
+
+[27/30] 885352 + 781651 = ?-&gt; 1667003
+
+[28/30] 495818 + 183309 = ?-&gt; 679127
+
+[29/30] 166055 + 434137 = ?
+-&gt; 600192
+[30/30] 501636 + 330762 = ?-&gt; 832398
+
+DH{quiz_51c91e7ea419}</pre></div></details><div class="note say">서버(127.0.0.1:53704)는 덧셈 30문제를 연속으로 맞히라고 요구했습니다. 문제를 읽어 계산하고 답을 보내는 Python 표준 라이브러리 스크립트(`solve.py`)를 작성해 실행했고, 30문제를 모두 통과해 플래그를 받았습니다.
+
+FLAG: DH{quiz_51c91e7ea419}</div></main></body></html>

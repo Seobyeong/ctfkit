@@ -189,6 +189,21 @@ ctfkit serve chall --flag 'DH{test}' --once   # 가짜 플래그를 정하고, �
   배포 파일이 없어도 입력을 받는 파이썬 소스면 `serve <소스>` 를 낸다.
   웹 서버(Flask·Node 등)로 보이면 `docker compose up --build` 를 안내한다.
 
+## 4-11-1. relay · replay — 주고받은 내용을 기록하고 그림으로
+
+```bash
+ctfkit relay host:1337 --port 31338 --out wire.jsonl   # 127.0.0.1:31338 → host:1337, 바이트를 그대로 기록
+ctfkit replay RUN_DIR                                  # 폴더 안 stream.jsonl(에이전트)·wire.jsonl(통신) → replay.html
+ctfkit replay stream.jsonl --wire wire.jsonl --out x.html --title "문제 이름"
+ctfkit replay --wire serve-log/wire.jsonl              # 통신 기록만
+```
+- `wire.jsonl` 한 줄 = 사건 하나: `{"t": 유닉스 초, "conn": 접속 번호, "ev": open|send|recv|close|error, "b64": 바이트}`.
+  send 는 풀이자 → 서버, recv 는 서버 → 풀이자. `serve` 도 `serve-log/wire.jsonl` 에 같은 형식으로 남긴다.
+- 그림: 세 칸(에이전트 | 로컬 | 서버). 도구 호출(파란 화살표) 아래에 그 사이에 오간 통신(주황)을 번호와 함께, 결과(회색)는 다시 에이전트로.
+  누르면 원문·hex. 한 명령의 통신이 8개를 넘으면 앞 4개·뒤 2개만 두고 접는다. 플래그 형식은 ★.
+- 통신 기록이 없을 때 `curl` 명령은 메서드·경로·헤더·본문을 명령에서, 응답을 출력에서 추정해 점선으로 그린다.
+- 홈 폴더 경로와 계정 이름은 `~`·`user` 로 바꿔 적는다.
+
 ## 4-12. similar — 이 문제 본 적 있음
 
 ```bash

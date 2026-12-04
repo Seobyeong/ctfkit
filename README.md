@@ -333,6 +333,34 @@ $ cat serve-log/210357-1.txt       # 접속 하나에서 오간 내용 (>>> 보�
 - 가짜 플래그는 프로그램 폴더에 `flag`·`flag.txt` 가 없을 때만 만들고 끝나면 지웁니다. `/flag` 같은 절대 경로는 Docker 로 띄워야 합니다.
 - 웹 서버(Flask·Node 등)로 보이면 `serve` 대신 `docker compose up --build` 를 안내합니다.
 
+### 풀이 과정을 요청·응답 그림으로 보기
+
+서버 문제는 "무엇을 보냈고 무엇이 돌아왔나" 가 풀이의 전부입니다. `ctfkit replay` 는 AI 에이전트의 기록(명령·결과)과
+서버와 주고받은 바이트 기록을 시간으로 합쳐 **에이전트 | 로컬 | 서버** 세 칸의 시퀀스 다이어그램(HTML 한 파일)으로 그립니다.
+
+![nc 덧셈 퀴즈를 푸는 에이전트의 요청·응답](docs/replay-nc-quiz-B.png)
+
+> 실제 실행 기록입니다 (모의 문제 nc-quiz: 덧셈 30문제를 연달아 맞히면 플래그, 조건 B). 에이전트는 먼저 빈 입력으로 접속해 보고(2.1~2.2 `wrong`),
+> 스크립트를 써서 두 번째 접속에서 30문제를 주고받아 플래그를 받았습니다. 가운데 55개는 접혀 있고, 줄을 누르면 원문과 hex 가 펼쳐집니다.
+> 직접 열어 보기: [조건 A](docs/replay-nc-quiz-A.html) · [조건 B](docs/replay-nc-quiz-B.html) (내려받아 브라우저로)
+
+```bash
+ctfkit relay ctf.example.com:1337 --port 31338     # 원격 서버 앞의 기록 중계기: 주소만 127.0.0.1:31338 로 바꿔 접속
+ctfkit serve chall                                 # 로컬 서버는 serve-log/wire.jsonl 에 같은 기록이 남음
+ctfkit replay stream.jsonl --wire wire.jsonl       # 에이전트 기록 + 통신 기록 → replay.html
+ctfkit replay --wire serve-log/wire.jsonl          # 사람이 nc·curl 로 푼 것도 (통신 칸만)
+```
+
+- **바이트를 바꾸지 않고 그대로 기록합니다** (`wire.jsonl`: 시각·접속 번호·방향·base64). HTTP 는 요청 줄(`GET /login?…`)과
+  상태 줄(`200 OK`)로, nc 는 첫 줄로, 바이너리는 hex 로 화살표 위에 적습니다. https 는 암호화된 채로 지나가 내용은 볼 수 없습니다.
+- 통신 기록 없이 에이전트 기록만 있으면 `curl` 명령과 출력에서 요청·응답을 **추정해 점선으로** 그리고, 추정이라고 적습니다.
+- 명령 하나가 실행되는 동안 오간 통신은 그 명령 아래(번호 `3.1`, `3.2` …)에 들어갑니다. 반복 요청은 접고, 플래그 형식이 보이면 ★.
+- 에이전트 기록은 Claude Code 의 `--output-format stream-json` 출력이나 세션 기록(`~/.claude/projects/…/*.jsonl`)을 읽습니다.
+  그림의 홈 폴더 경로와 계정 이름은 `~`·`user` 로 바꿔, 남에게 보여 줘도 내 컴퓨터 계정이 나가지 않습니다.
+- 에이전트 벤치(`bench/agent.py`)는 서버 문제를 이 중계기 뒤에 띄우고, 실행마다 `replay.html` 을 만듭니다.
+- **한계:** 모의 서버 문제 둘 중 웹 SQL 인젝션 문제(web-login)는 에이전트 실행이 모델의 안전 분류기에 막혀 그림이 없습니다.
+  그림은 nc 덧셈 퀴즈 한 문제 × 조건 A/B 각 1회뿐이라 비용 비교에는 쓰지 않습니다.
+
 ### 예전에 본 문제와 닮았을 때
 
 CTF 문제는 같은 뼈대에 한두 줄만 바꿔 다시 나오는 일이 많습니다. `start` 는 소스를 볼 때마다 **변수 이름·숫자·문자열을 지운 모양**의
@@ -856,7 +884,7 @@ class Atbash(Transform):
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 테스트 1068개
+pytest                                   # 테스트 1079개
 pytest --cov=ctfkit --cov-report=term    # 커버리지 (CI 기준 70% 이상)
 python bench/solve.py --write            # 해결률을 다시 재서 bench/SOLVE.md 갱신
 python bench/run.py --write              # 토큰·시간을 다시 재서 bench/RESULTS.md 갱신

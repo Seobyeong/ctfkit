@@ -116,3 +116,12 @@ def test_serve_also_writes_wire_log(tmp_path, monkeypatch):
     rows = wire.read(str(tmp_path / "serve-log" / "wire.jsonl"))
     assert [r["ev"] for r in rows][0] == "open" and rows[-1]["ev"] == "close"
     assert any(r["ev"] == "send" and r["data"] == b"echo\n" for r in rows)
+
+
+def test_replay_hides_home_folder_and_account_name(monkeypatch):
+    """그림을 남에게 보여 줄 때 내 컴퓨터 계정 이름이 나가지 않게 한다."""
+    monkeypatch.setenv("HOME", "/home/alice")
+    monkeypatch.setenv("USERPROFILE", r"C:\Users\alice")
+    text = r"C:\Users\alice\work /c/Users/alice/x /mnt/c/Users/Alice/y drwxr-xr-x 1 alice 197609 alicea"
+    out = replay.hide_home(text)
+    assert "alice " not in out and out.count("~") == 3 and "1 user 197609" in out and "alicea" in out

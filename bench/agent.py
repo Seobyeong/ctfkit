@@ -652,6 +652,14 @@ def run_once(problem: str, condition: str, model: str, budget: float, base: Path
             server.stop()
     log_path.write_text(stdout, encoding="utf-8")
     print(f"    기록: {log_path}", flush=True)
+    try:   # 풀이 과정 그림 (에이전트 | 로컬 | 서버). 그림이 실패해도 측정에는 영향 없음
+        from ctfkit import replay
+        wires = [str(work / "wire.jsonl")] if (work / "wire.jsonl").is_file() else []
+        (work / "replay.html").write_text(replay.render(replay.build(str(log_path), wires), f"{problem} · 조건 {condition}"),
+                                          encoding="utf-8")
+        print(f"    그림: {work / 'replay.html'}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"    그림 실패: {e}", flush=True)
     row = redact(parse(stdout, problem, condition, model, flag, time.time() - start, timed_out, stderr, str(work)))
     if real:
         row = strip_real(row, flag)

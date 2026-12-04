@@ -382,6 +382,23 @@ def _msg_row(m: Msg, num: str, t0: float, conn_no: dict | None = None) -> str:
     return f'<details class="row"><summary>{arrow}</summary>{_bytes_panel(m)}</details>'
 
 
+def hide_home(text: str) -> str:
+    r"""홈 폴더 경로(사용자 이름이 든)를 ~ 로 줄인다. 그림을 남에게 보여 줄 때 내 컴퓨터 계정 이름이 나가지 않게.
+    C:\Users\NAME, C:/Users/NAME, /c/Users/NAME, /mnt/c/Users/NAME, /home/NAME 모양을 대소문자 없이 본다."""
+    import os
+
+    user = os.path.basename(os.path.expanduser("~").rstrip("\\/"))
+    if not user or user == "~":
+        return text
+    name = re.escape(user)
+    sep = r"(?:\\{1,2}|/)"
+    pattern = (r"(?i)(?:[a-z]:" + sep + "users" + sep + name + r"|/mnt/[a-z]/users/" + name +
+               r"|/[a-z]/users/" + name + r"|/home/" + name + r"|/users/" + name + r")(?![\w.-])")
+    text = re.sub(pattern, "~", text)
+    # ls -l 의 소유자 칸처럼 이름만 따로 나오는 곳 (단어 경계가 있을 때만)
+    return re.sub(r"(?i)(?<![\w.-])" + name + r"(?![\w.-])", "user", text)
+
+
 def render(story: Story, title: str = "풀이 과정") -> str:
     t0 = story.start or 0.0
     rows = []
@@ -439,6 +456,9 @@ def render(story: Story, title: str = "풀이 과정") -> str:
         if found and flag_t is None:
             flag_t = (c.end or c.t) - t0
         res = "오류: " + short(out.encode("utf-8", "replace"), 60) if c.error else short(out.encode("utf-8", "replace"), 70)
+        if found:   # 플래그가 나온 결과는 첫 줄 대신 플래그가 있는 줄을 보인다
+            line = next(ln for ln in out.splitlines() if found[0] in ln)
+            res = line.strip()[:90]
         rows.append(f'<details class="row"><summary>{_arrow("local", "agent", res, "c-err" if c.error else "c-local", "", flag=bool(found), t_rel=(c.end or c.t) - t0)}'
                     f'</summary><div class="panel"><h4>결과</h4><pre>{html.escape(out[:20000])}</pre></div></details>')
     total = (story.end - story.start) if (story.start is not None and story.end is not None) else 0
@@ -452,7 +472,7 @@ def render(story: Story, title: str = "풀이 과정") -> str:
     legend = ("<div class='legend'><span>줄을 누르면 실제 내용(명령·바이트·hex)이 펼쳐집니다</span>"
               "<span>왼쪽 숫자: 시작부터 지난 초</span>" + ("<span>점선: 통신 기록 없이 curl 명령에서 추정</span>" if guessed else "") +
               "<span class='star'>★ 플래그 형식이 보인 곳</span></div>")
-    return ("<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
+    return hide_home("<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
             f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body>"
             f"<header><h1>{html.escape(title)}</h1><div class='chips'>{''.join(chips)}</div>{legend}</header>"
             "<div class='lanes'><div class='a'>에이전트 (생각·결정)</div><div class='l'>로컬 (셸·파일)</div>"
