@@ -8,7 +8,7 @@
 <sub>실제 명령 출력입니다. ① `start` 한 번으로 플래그까지 ② 못 풀 때는 안 되는 공격을 근거와 함께 지우고(파란 줄) 예전에 푼 닮은 문제를 알려 줌
 ③ `make` 로 약점을 숨긴 문제를 내고 ④ 같은 도구로 풂. `python bench/demo.py` 로 다시 만듭니다.</sub>
 
-**[빠른 시작](#빠른-시작)** · [예제 3개](examples/) · [5분 시연](docs/DEMO.md) · [사용 예시](docs/EXAMPLES.md) · [명령 요약](docs/USAGE.md) · [벤치마크](docs/BENCHMARKS.md)
+**[빠른 시작](#빠른-시작)** · [예제 3개](examples/) · [사용 예시](docs/EXAMPLES.md) · [명령 요약](docs/USAGE.md) · [벤치마크](docs/BENCHMARKS.md)
 
 ## 3분 요약: 무엇을 다르게 생각했나
 
@@ -226,7 +226,6 @@ GitHub Actions 가 Windows·Linux 와 Python 3.10~3.13 조합에서 테스트를
 | [docs/EXAMPLES.md](docs/EXAMPLES.md) | 실제 출력이 있는 사용 예시 (서버 문제, 풀이 과정 그림, 닮은 문제, 출제 모드, 그래픽 화면) |
 | [docs/FOR-AGENTS.md](docs/FOR-AGENTS.md) | AI 에이전트와 함께 쓰기: 장치별 설명과 AGENTS.md 예시 |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | 벤치마크 전체: 해결률, 퍼징, 토큰, 실제 에이전트, 층계, 평가용, 한계 |
-| [docs/DEMO.md](docs/DEMO.md) | 발표용 5분 시연 순서 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 코드 구조, 확장 방법, 알고리즘 설명 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 방향, 단계별 목표와 통과 조건, 알려진 한계 |
 | [docs/devlog.md](docs/devlog.md) | 개발 일지: 요청한 것, 리뷰에서 발견한 것, 배운 것 |

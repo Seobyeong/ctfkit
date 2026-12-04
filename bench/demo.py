@@ -93,7 +93,7 @@ def make_chall(folder: Path) -> Path:
 
 # ---------------------------------------------------------------- 실행
 
-STEPS = [  # (화면에 보일 명령, 실제 인자). docs/DEMO.md 의 장면 순서
+STEPS = [  # (화면에 보일 명령, 실제 인자)
     ("ctfkit start chall.zip", ["start", "chall.zip"]),                # 받자마자 플래그
     ("ctfkit start rsa_hard.zip", ["start", "rsa_hard.zip"]),          # 못 풀 때: 안 되는 공격을 근거와 함께 지움
     ("ctfkit make rsa --seed 7", ["make", "rsa", "--seed", "7"]),      # 도구가 문제를 낸다 (약점 숨김)
