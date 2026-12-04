@@ -186,6 +186,7 @@ ctfkit serve chall --flag 'DH{test}' --once   # 가짜 플래그를 정하고, �
 - 127.0.0.1 에만 연다. 주고받은 내용은 `serve-log/<시각>-<번호>.txt` 에 `>>>`(보낸 것)·`<<<`(받은 것)으로 남는다.
 - 가짜 플래그(기본 `DH{local_test_flag}`)는 프로그램 폴더에 `flag`·`flag.txt` 가 없을 때만 만들고 끝나면 지운다.
 - `start` 는 Dockerfile·docker-compose·xinetd·socat 스크립트를 읽어 포트·실행 명령·플래그 위치를 적고, 이 명령을 '다음' 첫 줄로 낸다.
+  배포 파일이 없어도 입력을 받는 파이썬 소스면 `serve <소스>` 를 낸다.
   웹 서버(Flask·Node 등)로 보이면 `docker compose up --build` 를 안내한다.
 
 ## 4-12. similar — 이 문제 본 적 있음
@@ -204,8 +205,12 @@ ctfkit similar old/chall.py --add --note "페르마"   # 예전에 푼 문제를
 ctfkit make rsa                     # 약점을 숨긴 무작위 RSA 문제 → practice-random-<시드>/
 ctfkit make rsa --weak wiener       # 약점 지정: fermat, small-e, wiener, small-factor, shared-prime, none
 ctfkit make rsa --list
+ctfkit make aes --weak ecb-oracle   # 서버 문제: ecb-oracle, padding-oracle, cbc-flip (pycryptodome 필요)
+ctfkit serve practice-ecb-oracle-<시드>/chall.py --flag '<정답 파일의 플래그>'   # 띄워서 접속해 푼다
 ```
-- 폴더에는 `chall.py`·`output.txt` 만, 정답은 폴더 옆 `<폴더>-정답.md` (안에 두면 `start` 가 정답 파일에서 플래그를 찾는다).
+- 폴더에는 `chall.py`·`output.txt`(RSA) 또는 `chall.py`(AES 서버 문제)만, 정답은 폴더 옆 `<폴더>-정답.md` (안에 두면 `start` 가 정답 파일에서 플래그를 찾는다).
+- AES 문제 3종 × 입력 방식 2가지(input, sys.stdin)는 만들고 → `serve` 로 띄우고 → 실제 공격(ECB 한 바이트씩, 패딩 오라클, IV 비트 플립)으로
+  풀리는 것을 확인했다.
 - 같은 생성기로 `python bench/soundness.py` 가 '제외' 판단의 건전성을 검사한다.
 
 ## 5-0. triage — 파일을 받으면 먼저

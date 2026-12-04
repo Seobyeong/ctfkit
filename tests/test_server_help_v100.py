@@ -73,11 +73,13 @@ def _free_port() -> int:
 
 
 def test_serve_runs_python_server_with_fake_flag_and_logs(tmp_path, monkeypatch, capsys):
-    (tmp_path / "prob.py").write_text(
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "prob.py").write_text(
         "a = input('number? ')\nprint('twice', int(a) * 2)\nprint(open('flag').read().strip())\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     port = _free_port()
-    t = threading.Thread(target=main, args=(["serve", "prob.py", "--port", str(port), "--once", "--flag", "DH{t}"],),
+    # 하위 폴더의 .py (작업 폴더를 프로그램 폴더로 옮기므로 경로가 두 번 붙던 버그)
+    t = threading.Thread(target=main, args=(["serve", "sub/prob.py", "--port", str(port), "--once", "--flag", "DH{t}"],),
                          daemon=True)
     t.start()
     for _ in range(100):
@@ -99,4 +101,4 @@ def test_serve_runs_python_server_with_fake_flag_and_logs(tmp_path, monkeypatch,
     logs = list((tmp_path / "serve-log").iterdir())
     text = logs[0].read_text(encoding="utf-8")
     assert ">>> 21" in text and "<<< DH{t}" in text
-    assert not (tmp_path / "flag").exists()   # 만든 가짜 플래그는 끝나면 지운다
+    assert not (tmp_path / "sub" / "flag").exists()   # 만든 가짜 플래그는 끝나면 지운다

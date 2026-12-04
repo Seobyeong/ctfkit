@@ -791,6 +791,13 @@ def _run(args):
     ab = _collect_brief(ws, entries, pattern, flags, evidence)
     seen = _similar(ws, ab, flags)
     server, serve_tip = _deploy(ws, entries)
+    if serve_tip is None:
+        # 배포 파일이 없어도, 입력을 받는 파이썬 소스는 그대로 서버로 띄워 연습할 수 있다
+        for entry, sb, _, _ in ab.sources:
+            if sb is not None and entry.rel.endswith(".py") and \
+                    any(v.attack == "nc 접속 클라이언트" for v in sb.candidates):
+                serve_tip = f"serve {entry.rel}"
+                break
     tips = [] if flags else _next_lines(entries)
     if serve_tip and not flags:
         tips.insert(0, serve_tip)

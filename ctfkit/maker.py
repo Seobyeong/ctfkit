@@ -23,7 +23,23 @@ WEAKNESSES = {
     "shared-prime": ("공통 소인수", "두 n 이 소수 하나를 같이 쓴다: gcd(n1, n2) 가 그 소수다."),
     "none": ("", "약점 없음 (대조군): 서로 다른 큰 소수, e = 65537. 풀리면 안 된다."),
 }
-PRACTICE = [w for w in WEAKNESSES if w != "none"]
+RSA = list(WEAKNESSES)
+# 블록 암호 (서버 문제: 입력을 받아 응답한다). 출력 파일 대신 서버에 접속해 푼다 (ctfkit serve 로 띄울 수 있음)
+WEAKNESSES.update({
+    "ecb-oracle": ("ECB 한 바이트씩 복구", "ECB 로 (내 입력 + 플래그) 를 암호화해 돌려준다: 입력 길이를 한 바이트씩 줄이며 블록을 맞춰 보면 "
+                   "플래그가 한 글자씩 나온다."),
+    "padding-oracle": ("패딩 오라클", "CBC 복호화 뒤 패딩이 맞는지를 응답으로 알려 준다: 마지막 바이트부터 패딩이 맞도록 앞 블록을 바꿔 보면 "
+                       "평문이 나온다."),
+    "cbc-flip": ("CBC 비트 플립", "CBC 암호문의 앞 블록 바이트를 XOR 로 바꾸면 다음 블록 평문의 같은 위치가 그만큼 바뀐다: "
+                 "admin=0 을 admin=1 로."),
+})
+AES_WEAK = [w for w in WEAKNESSES if w not in RSA]
+PRACTICE = [w for w in RSA if w != "none"]
+# 입력을 받는 방법. '입력이 없다' 는 판단이 이 모양들에서 틀리지 않는지 퍼징이 검사한다
+INPUT_STYLES = ["input()", "sys.stdin", "raw_input (파이썬 2)", "socketserver", "flask 경로", "flask request",
+                "fastapi 인자", "sys.argv"]
+WEB_STYLES = {"flask 경로", "flask request", "fastapi 인자"}
+STDIN_STYLES = ["input()", "sys.stdin"]   # make aes 가 만드는 모양 (ctfkit serve 로 바로 띄울 수 있음)
 
 
 @dataclass
@@ -33,6 +49,8 @@ class Problem:
     output: str
     flag: str
     variant: str      # 소스 모양 (퍼징 보고서에서 어떤 모양이 문제였는지 보려고)
+    server: bool = False   # 서버 문제 (출력 파일 없음, 접속해서 푼다)
+    web: bool = False      # 웹 서버 모양
 
     @property
     def attack(self) -> str:
@@ -40,8 +58,10 @@ class Problem:
 
     def answer(self) -> str:
         name, why = WEAKNESSES[self.weak]
+        how = ("확인: `ctfkit serve <이 폴더>/chall.py --flag '<위 플래그>'` 로 띄우고 접속해 풀어 보세요 (pycryptodome 필요)."
+               if self.server else "확인: `ctfkit start <이 폴더>` 또는 `ctfkit rsa` 명령으로 직접 풀어 보세요.")
         return (f"# 정답 (풀기 전에 열지 마세요)\n\n- 플래그: `{self.flag}`\n- 약점: {name or '없음'}\n- 풀이: {why}\n"
-                f"- 소스 모양: {self.variant}\n\n확인: `ctfkit start <이 폴더>` 또는 `ctfkit rsa` 명령으로 직접 풀어 보세요.\n")
+                f"- 소스 모양: {self.variant}\n\n{how}\n")
 
 
 def _prime(rng: random.Random, bits: int) -> int:
@@ -94,11 +114,13 @@ def _footer(names, extra: str = "") -> str:
     return f"\nprint(f\"{n} = {{{n}}}\")\nprint(f\"{e} = {{{e}}}\")\nprint(f\"{c} = {{{c}}}\")\n{extra}"
 
 
-def make_problem(weak: str, seed: int, prefix: str = "flag") -> Problem:
+def make_problem(weak: str, seed: int, prefix: str = "flag", style: str | None = None) -> Problem:
     if weak not in WEAKNESSES:
         raise ValueError(f"모르는 약점: {weak} (가능: {', '.join(WEAKNESSES)})")
     rng = random.Random(f"{weak}:{seed}")
     flag = _flag(rng, prefix)
+    if weak in AES_WEAK:
+        return _aes(weak, rng, flag, style or rng.choice(INPUT_STYLES))
     m = int.from_bytes(flag.encode(), "big")
     return {"fermat": _fermat, "small-e": _small_e, "wiener": _wiener, "small-factor": _small_factor,
             "shared-prime": _shared, "none": _none}[weak](rng, m, flag)
@@ -235,3 +257,113 @@ def _none(rng, m, flag) -> Problem:
     c = pow(m, e, n)
     src = _header(rng) + "\n" + body + f"{nn} = p * q\n{ee} = 65537\n{cc} = pow(m, {ee}, {nn})\n" + _footer(names)
     return Problem("none", src, _out(names, n, e, c), flag, variant)
+
+
+# ---------------------------------------------------------------- 블록 암호 (서버 문제)
+
+_AES_HEAD = """from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad, unpad
+import os
+{extra}
+KEY = os.urandom(16)
+FLAG = open("flag", "rb").read().strip()
+"""
+
+_AES_CORE = {
+    "ecb-oracle": """
+
+def handle(data):
+    pt = bytes.fromhex(data)
+    return AES.new(KEY, AES.MODE_ECB).encrypt(pad(pt + FLAG, 16)).hex()
+""",
+    "padding-oracle": """
+
+def secret():
+    iv = os.urandom(16)
+    return (iv + AES.new(KEY, AES.MODE_CBC, iv).encrypt(pad(FLAG, 16))).hex()
+
+
+def handle(data):
+    raw = bytes.fromhex(data)
+    try:
+        unpad(AES.new(KEY, AES.MODE_CBC, raw[:16]).decrypt(raw[16:]), 16)
+        return "ok"
+    except ValueError:
+        return "bad padding"
+""",
+    "cbc-flip": """
+
+def token():
+    iv = os.urandom(16)
+    return (iv + AES.new(KEY, AES.MODE_CBC, iv).encrypt(pad(b"admin=0;user=guest", 16))).hex()
+
+
+def handle(data):
+    raw = bytes.fromhex(data)
+    pt = unpad(AES.new(KEY, AES.MODE_CBC, raw[:16]).decrypt(raw[16:]), 16)
+    if b"admin=1" in pt:
+        return FLAG.decode()
+    return "you are not admin"
+""",
+}
+_GREETING = {"ecb-oracle": 'print("hex 를 보내면 (입력 + 플래그) 를 암호화해 준다")',
+             "padding-oracle": 'print("암호문:", secret())',
+             "cbc-flip": 'print("토큰:", token())'}
+
+_STYLE = {
+    "input()": ("", """
+{greet}
+while True:
+    print(handle(input("> ")), flush=True)
+"""),
+    "sys.stdin": ("import sys", """
+{greet}
+for line in sys.stdin:
+    print(handle(line.strip()), flush=True)
+"""),
+    "raw_input (파이썬 2)": ("", """
+{greet}
+while True:
+    print(handle(raw_input("> ")))
+"""),
+    "socketserver": ("import socketserver", """
+
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        while True:
+            line = self.rfile.readline().strip().decode()
+            if not line:
+                break
+            self.wfile.write((handle(line) + "\\n").encode())
+
+
+socketserver.ThreadingTCPServer(("0.0.0.0", 1337), Handler).serve_forever()
+"""),
+    "flask 경로": ("from flask import Flask\napp = Flask(__name__)", """
+
+@app.route("/q/<data>")
+def query(data):
+    return handle(data)
+"""),
+    "flask request": ("from flask import Flask, request\napp = Flask(__name__)", """
+
+@app.route("/q")
+def query():
+    return handle(request.args.get("data", ""))
+"""),
+    "fastapi 인자": ("from fastapi import FastAPI\napp = FastAPI()", """
+
+@app.get("/q")
+def query(data: str):
+    return handle(data)
+"""),
+    "sys.argv": ("import sys", """
+print(handle(sys.argv[1]))
+"""),
+}
+
+
+def _aes(weak: str, rng, flag: str, style: str) -> Problem:
+    extra, tail = _STYLE[style]
+    src = _AES_HEAD.format(extra=extra) + _AES_CORE[weak] + rng.choice(_NOISE) + tail.format(greet=_GREETING[weak])
+    return Problem(weak, src, "", flag, style, server=True, web=style in WEB_STYLES)

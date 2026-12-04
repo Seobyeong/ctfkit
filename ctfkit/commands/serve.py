@@ -70,7 +70,7 @@ def wsl_path(path: str) -> str:
 def command(program: str, args: list) -> list:
     """프로그램을 실행할 명령. .py 는 지금 파이썬으로(-u: 출력을 바로 보냄), 윈도우의 ELF 는 WSL 로."""
     if program.endswith(".py"):
-        return [sys.executable, "-u", program, *args]
+        return [sys.executable, "-u", os.path.abspath(program), *args]   # 작업 폴더를 프로그램 폴더로 옮기므로 절대 경로
     if os.name == "nt" and is_elf(program):
         return ["wsl", "--", "stdbuf", "-o0", "-e0", wsl_path(program), *args]
     path = os.path.abspath(program)

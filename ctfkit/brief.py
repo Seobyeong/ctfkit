@@ -81,7 +81,9 @@ _RANDOM_BYTES = {"urandom", "get_random_bytes", "token_bytes"}
 _CIPHERS = {"AES", "DES", "DES3", "Blowfish", "ARC4", "ChaCha20", "Salsa20", "CAST", "ARC2"}
 # 이름을 글자로 찾아 부를 수 있는 것들. 보이면 "부르지 않는 함수" 를 줄이지 않는다 (pickle 은 __reduce__ 로 부른다)
 _DYNAMIC = {"getattr", "globals", "locals", "eval", "exec", "vars", "__import__", "loads", "load", "compile"}
-_INPUT_CALLS = {"input", "recv", "recvline", "recvuntil", "readline", "get_json"}
+_INPUT_CALLS = {"input", "raw_input", "recv", "recvline", "recvuntil", "readline", "get_json", "recv_into", "recvfrom"}
+# 웹 프레임워크가 요청 값을 함수 인자로 넘기는 데코레이터 (@app.route("/q/<data>"), FastAPI 의 @app.get("/q") def q(data: str))
+_ROUTE_DECORATORS = {"route", "get", "post", "put", "delete", "patch", "api_route", "websocket"}
 
 
 def _name(node) -> str | None:
@@ -160,11 +162,18 @@ class _Code:
         return [c for c in self.calls if _name(c) in names]
 
     def has_input(self) -> list:
-        """입력을 받는 곳의 줄 번호. 웹(request.*)과 표준 입력·소켓을 모두 본다."""
+        """입력을 받는 곳의 줄 번호. 웹(request.*, 경로·함수 인자), 표준 입력, 명령줄 인자, 소켓을 모두 본다.
+
+        '입력이 없다' 는 제외(패딩 오라클·ECB·nc 접속)의 근거라서 넓게 본다. 퍼징(bench/soundness.py)이 raw_input,
+        sys.argv, Flask 경로 인자, FastAPI 함수 인자를 놓쳐 정답 공격을 지우는 것을 찾았다 (12/04).
+        """
         lines = [c.lineno for c in self.calls if _name(c) in _INPUT_CALLS]
         for node in ast.walk(self.tree):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and \
-                    (node.value.id == "request" or (node.value.id == "sys" and node.attr == "stdin")):
+                    (node.value.id == "request" or (node.value.id == "sys" and node.attr in ("stdin", "argv"))):
+                lines.append(node.lineno)
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.args.args and any(
+                    isinstance(d, ast.Call) and _name(d) in _ROUTE_DECORATORS for d in node.decorator_list):
                 lines.append(node.lineno)
         return sorted(set(lines))
 

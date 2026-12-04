@@ -162,7 +162,22 @@ def context(data: bytes, start: int, end: int) -> str:
 
 
 def _is_text(data: bytes) -> bool:
-    return all(0x20 <= b <= 0x7E or b in b"\r\n\t" for b in data)
+    """사람이 읽는 글자인가. ASCII 이거나, UTF-8 로 읽히고 보이는 글자로만 되어 있으면 (한글 주석·출력이 있는 소스).
+
+    예전에는 ASCII 만 받아서, 한글이 한 글자라도 있는 소스는 '알 수 없음' 이 되어 제외·후보 분석을 통째로 건너뛰었다
+    (12/04 출제 모드로 만든 서버 문제를 start 에 넣다가 발견).
+    """
+    if all(0x20 <= b <= 0x7E or b in b"\r\n\t" for b in data):
+        return True
+    for cut in range(4):   # 앞 4096 바이트만 볼 때 마지막 글자가 잘렸을 수 있다
+        try:
+            text = data[:len(data) - cut].decode("utf-8")
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return False
+    return all(ch.isprintable() or ch in "\r\n\t\ufeff" for ch in text)
 
 
 def _shorten(items: list[str]) -> str:
@@ -476,7 +491,7 @@ def analyze(path: str, pattern, inspect_zip: bool = True, use_external: bool = T
     report.fmt = fmt
     report.add("형식", f"{fmt or '알 수 없음'} ({len(data)} 바이트)")
     if fmt == "글자 파일":
-        report.source = source.analyze(data.decode("ascii", "replace"), os.path.basename(path))
+        report.source = source.analyze(data.decode("utf-8", "replace"), os.path.basename(path))
     if report.source is not None:
         report.add("소스", report.source.lang)
         if report.source.clues:
@@ -484,7 +499,7 @@ def analyze(path: str, pattern, inspect_zip: bool = True, use_external: bool = T
         if report.source.lang == "Python":
             from ctfkit import brief
 
-            report.brief = brief.analyze_source(data.decode("ascii", "replace"), os.path.basename(path))
+            report.brief = brief.analyze_source(data.decode("utf-8", "replace"), os.path.basename(path))
             if report.brief is not None:
                 if report.brief.excluded:
                     report.add("제외", ", ".join(dict.fromkeys(v.attack for v in report.brief.excluded)))
