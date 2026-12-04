@@ -132,7 +132,39 @@ class Report:
                     self.evidence[flag] += f" ({', '.join(keys)})"
                     plain = results[0].steps[-1].output
                     if isinstance(plain, bytes) and len(plain) > 60:
-                        self.evidence[flag] += f", 푼 글 앞부분 {preview(plain, 60)}"
+                        self.evidence[flag] += ", " + plain_evidence(
+                            text.decode("latin-1") if isinstance(text, bytes) else text,
+                            plain.decode("latin-1"), flag)
+
+
+READ_WINDOW = 40        # 읽히는지 볼 글자 수 (바이그램은 짧으면 흔들린다)
+READ_MIN_BIGRAM = -3.0  # 영어 문장 약 -2.5, 무작위 글자 -4.4
+
+
+def plain_evidence(original: str, plain: str, flag: str) -> str:
+    """푼 글을 근거로 보일 때, 처음 60글자 대신 '읽히기 시작하는 곳' 과 '플래그 앞뒤' 를 보인다.
+
+    문제 파일은 암호문 앞에 평문 머리말(예: 'my encrypted sentence > ')을 붙이는 일이 많다. 통째로 풀면 머리말이
+    깨진 글자가 되고, 그 깨진 앞부분만 근거로 보이면 에이전트는 답을 믿지 못하고 직접 다시 푼다
+    (층계 그림: 실제 문제 c1fcbc 에서 3번 모두 1~4층계 더 씀). 깨진 앞부분은 원문의 어느 글자와 대응하는지 함께 적는다.
+    """
+    from ctfkit.ngram import bigram_score
+
+    start = None
+    for i in range(0, max(1, len(plain) - READ_WINDOW + 1), 2):
+        if bigram_score(plain[i:i + READ_WINDOW].encode("ascii", "ignore")) >= READ_MIN_BIGRAM:
+            start = i
+            break
+    parts = []
+    if start:
+        parts.append(f"앞 {start}글자는 읽히지 않음 (원문 {original[:start]!r} 자리: 암호화되지 않은 머리말이면 "
+                     f"이렇게 깨진다), {start}글자째부터 {plain[start:start + 50]!r}")
+    elif start == 0:
+        parts.append(f"처음부터 읽힘 {plain[:50]!r}")
+    at = plain.find(flag)
+    if at >= 0:
+        parts.append(f"플래그 앞 {plain[max(0, at - 40):at]!r} 바로 뒤에 플래그")
+    return ", ".join(parts)
 
 
 CONTEXT = 16   # 근거로 보여 줄 플래그 앞뒤 바이트 수

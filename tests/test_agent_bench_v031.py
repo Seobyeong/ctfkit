@@ -146,7 +146,7 @@ def test_vigenere_evidence_shows_key_and_plaintext(tmp_path):
     for path in tmp_path.iterdir():
         report = analyze(str(path), compile_pattern(None), use_external=False)
         found.update({f: report.evidence[f] for f, _ in report.flags})
-    assert "(vigenere 키 " in found[flag] and "푼 글 앞부분 " in found[flag]
+    assert "(vigenere 키 " in found[flag] and "처음부터 읽힘 " in found[flag] and "바로 뒤에 플래그" in found[flag]
 
 
 def _usage(write, read=0):
@@ -238,3 +238,16 @@ def test_timeline_svg_draws_both_conditions(tmp_path):
     assert "ctfkit 없음: 3층계" in svg and "ctfkit 있음: 2층계" in svg and "오류 1번" in svg
     assert "✕ 실행" in svg and "탐색+읽기" in svg
     assert timeline.chip_text(["파일 읽기", "파일 읽기", "탐색", "실행"]) == "읽기×2+탐색…"
+
+
+def test_evidence_shows_readable_part_and_flag_context_not_broken_head():
+    """층계 그림: 깨진 앞부분만 근거로 보이면 에이전트가 답을 믿지 못하고 다시 푼다 (실제 문제 c1fcbc, 3번 모두)."""
+    from ctfkit.commands.start import plain_evidence
+
+    body = ("In 1586 Blaise de Vigenere published a type of polyalphabetic cipher which is now called "
+            "the Vigenere cipher. OK, here comes the flag. DH{abc}")
+    plain = "Xq9Kz2Lp0Wv7Rt3Yb > " + body
+    ev = plain_evidence("my encrypted text > " + "?" * len(body), plain, "DH{abc}")
+    assert "읽히지 않음" in ev and "my encrypted" in ev
+    assert "here comes the flag. ' 바로 뒤에 플래그" in ev
+    assert plain_evidence(body, body, "DH{abc}").startswith("처음부터 읽힘")

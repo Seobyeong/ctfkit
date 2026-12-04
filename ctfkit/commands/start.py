@@ -429,6 +429,7 @@ def _collect_brief(ws: str, entries, pattern, flags, evidence=None) -> AgentBrie
 # 바이그램 평균 로그확률: 영어 문장 약 -2.5, 맞는 키라도 고유명사·숫자가 많으면 -2.9, 무작위 키 -4.4.
 # 한 자리 틀린 키(-3.2)는 점수로 가를 수 없어 언덕 오르기의 최적점에 맡기고, 여기서는 엉터리만 거른다
 SHIFT_MIN_BIGRAM = -3.5
+plain_evidence = triage.plain_evidence   # 근거 보이기는 triage 와 같이 쓴다
 
 
 def _try_shift(texts, alphabets, pattern, flags, out: AgentBrief, evidence) -> None:
@@ -463,8 +464,8 @@ def _try_shift(texts, alphabets, pattern, flags, out: AgentBrief, evidence) -> N
                 if all(flag != seen for seen, _ in flags):
                     flags.append((flag, f"{entry.rel} · 다중 시저 ({where})"))
                     if evidence is not None:
-                        evidence[flag] = (f"{step}. 평문이 영어 문장으로 읽힘 (바이그램 {english:.2f}), "
-                                          f"앞부분 {result.plaintext[:60]!r}")
+                        evidence[flag] = (f"{step}. 평문이 영어 문장으로 읽힘 (바이그램 {english:.2f}). "
+                                          + plain_evidence(text, result.plaintext, flag))
             return
 
 
